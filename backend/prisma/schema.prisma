@@ -1,0 +1,218 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  ADMIN
+}
+
+enum DocumentStatus {
+  UPLOADED
+  EXTRACTING_TEXT
+  PROCESSING_AI
+  COMPLETED
+  FAILED
+}
+
+enum JobType {
+  PROCESS_DOCUMENT
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum AiOperation {
+  GENERATE_STUDY_ASSETS
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+  role         UserRole @default(STUDENT)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  documents     Document[]
+  refreshTokens RefreshToken[]
+  aiUsageLogs   AiUsageLog[]
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  tokenHash String
+  userId    String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Document {
+  id              String         @id @default(uuid())
+  userId          String
+  title           String
+  originalName    String
+  mimeType        String
+  fileSize        Int
+  storageProvider String         @default("s3")
+  storageKey      String
+  status          DocumentStatus @default(UPLOADED)
+  errorMessage    String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  extractedText ExtractedText?
+  mindMap       MindMap?
+  summary       Summary?
+  flashcards    Flashcard[]
+  quizzes       Quiz[]
+  jobs          ProcessingJob[]
+  aiUsageLogs   AiUsageLog[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model ProcessingJob {
+  id           String    @id @default(uuid())
+  documentId   String
+  type         JobType
+  status       JobStatus @default(PENDING)
+  progress     Int       @default(0)
+  currentStep  String?
+  errorMessage String?
+  startedAt    DateTime?
+  completedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@index([status])
+}
+
+model ExtractedText {
+  id         String   @id @default(uuid())
+  documentId String   @unique
+  rawText    String
+  cleanText  String
+  wordCount  Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+}
+
+model MindMap {
+  id         String   @id @default(uuid())
+  documentId String   @unique
+  title      String
+  data       Json
+  model      String
+  version    Int      @default(1)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+}
+
+model Summary {
+  id           String   @id @default(uuid())
+  documentId   String   @unique
+  shortSummary String
+  longSummary  String
+  keyPoints    Json
+  model        String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+}
+
+model Flashcard {
+  id         String     @id @default(uuid())
+  documentId String
+  question   String
+  answer     String
+  difficulty Difficulty @default(MEDIUM)
+  tags       String[]
+  model      String
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+}
+
+model Quiz {
+  id         String   @id @default(uuid())
+  documentId String
+  title      String
+  model      String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  document  Document       @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  questions QuizQuestion[]
+
+  @@index([documentId])
+}
+
+model QuizQuestion {
+  id            String     @id @default(uuid())
+  quizId        String
+  question      String
+  options       Json
+  correctAnswer String
+  explanation   String
+  difficulty    Difficulty @default(MEDIUM)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([quizId])
+}
+
+model AiUsageLog {
+  id                   String      @id @default(uuid())
+  userId               String
+  documentId           String?
+  operation            AiOperation
+  model                String
+  inputTokensEstimate  Int?
+  outputTokensEstimate Int?
+  status               JobStatus
+  errorCode            String?
+  createdAt            DateTime    @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([documentId])
+}
