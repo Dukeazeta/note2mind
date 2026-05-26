@@ -1,0 +1,15 @@
+{
+  "name": "note2mind",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev:frontend": "pnpm --filter frontend dev",
+    "dev:backend": "pnpm --filter backend dev",
+    "dev:worker": "pnpm --filter backend worker:dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm --filter backend typecheck",
+    "lint": "pnpm --filter frontend lint",
+    "prisma:validate": "pnpm --filter backend prisma:validate",
+    "prisma:migrate": "pnpm --filter backend prisma:migrate"
+  }
+}

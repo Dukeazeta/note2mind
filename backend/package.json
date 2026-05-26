@@ -1,5 +1,5 @@
 {
-  "name": "note2mind",
+  "name": "backend",
   "version": "1.0.0",
   "description": "AI-powered note-to-mindmap backend for students.",
   "main": "dist/server.js",
@@ -13,7 +13,7 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:validate": "prisma validate",
     "typecheck": "tsc --noEmit",
-    "test": "npm run typecheck"
+    "test": "pnpm run typecheck"
   },
   "keywords": [],
   "author": "",

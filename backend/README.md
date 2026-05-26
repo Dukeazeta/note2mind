@@ -18,27 +18,27 @@ TypeScript Express backend for the Note2Mind student note-to-mindmap app.
 ```bash
 cd backend
 cp .env.example .env
-npm install
+pnpm install
 docker compose up -d
-npm run prisma:migrate
-npm run dev
+pnpm run prisma:migrate
+pnpm run dev
 ```
 
 In another terminal:
 
 ```bash
 cd backend
-npm run worker:dev
+pnpm run worker:dev
 ```
 
 ## Important Scripts
 
 ```bash
-npm run dev              # API server
-npm run worker:dev       # BullMQ document worker
-npm run build            # Prisma generate + TypeScript build
-npm run typecheck        # TypeScript validation
-npm run prisma:validate  # Prisma schema validation
+pnpm run dev              # API server
+pnpm run worker:dev       # BullMQ document worker
+pnpm run build            # Prisma generate + TypeScript build
+pnpm run typecheck        # TypeScript validation
+pnpm run prisma:validate  # Prisma schema validation
 ```
 
 ## MVP Flow
