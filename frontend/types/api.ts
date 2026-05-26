@@ -78,6 +78,8 @@ export interface MindMapNode {
   label: string;
   level: number;
   summary: string;
+  keyPoints?: string[];
+  references?: string[];
 }
 
 export interface MindMapEdge {

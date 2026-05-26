@@ -5,7 +5,9 @@ export const mindMapNodeSchema = z.object({
   type: z.enum(["root", "topic", "subtopic", "concept"]),
   label: z.string().min(1),
   level: z.number().int().min(0),
-  summary: z.string().min(1)
+  summary: z.string().min(1),
+  keyPoints: z.array(z.string().min(1)).optional().default([]),
+  references: z.array(z.string().min(1)).optional().default([])
 });
 
 export const mindMapEdgeSchema = z.object({

@@ -1,0 +1,114 @@
+/* Auth Layout */
+.authLayout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100dvh;
+}
+
+.authBrand {
+  background-color: var(--canvas-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3xl);
+  position: relative;
+  overflow: hidden;
+}
+
+.authBrandContent {
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
+}
+
+.authGradientRibbon {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: linear-gradient(
+    135deg,
+    var(--accent-orange),
+    var(--accent-magenta),
+    var(--accent-periwinkle)
+  );
+  filter: blur(80px);
+  opacity: 0.4;
+  position: absolute;
+  top: -40px;
+  right: -60px;
+}
+
+.authBrandText {
+  position: relative;
+}
+
+.authFormSide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3xl);
+  background-color: var(--canvas);
+}
+
+/* Auth Form (shared by login + register) */
+.authFormContainer {
+  width: 100%;
+  max-width: 400px;
+}
+
+.authFormHeader {
+  margin-bottom: var(--space-3xl);
+}
+
+.authForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.authError {
+  background-color: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.2);
+  border-radius: var(--radius-sm);
+  padding: var(--space-md) var(--space-lg);
+  font-size: 14px;
+  color: #dc2626;
+  line-height: 1.4;
+}
+
+.authFooterText {
+  margin-top: var(--space-2xl);
+  font-size: 14px;
+  color: var(--body);
+  text-align: center;
+}
+
+.authLink {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.authLink:hover {
+  color: var(--accent-magenta);
+}
+
+@media (max-width: 768px) {
+  .authLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .authBrand {
+    padding: var(--space-3xl) var(--space-lg);
+    min-height: auto;
+  }
+
+  .authBrandContent {
+    max-width: 100%;
+  }
+
+  .authFormSide {
+    padding: var(--space-2xl) var(--space-lg);
+  }
+}

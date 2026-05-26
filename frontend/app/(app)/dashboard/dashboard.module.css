@@ -1,0 +1,114 @@
+/* Dashboard */
+.dashboardHero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3xl);
+}
+
+.dashboardSectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2xl);
+}
+
+.docGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--space-xl);
+}
+
+/* Document Card */
+.docCard {
+  position: relative;
+  display: block;
+  text-decoration: none;
+}
+
+.docCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-lg);
+}
+
+.docCardIcon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--hairline);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+}
+
+.docCardTitle {
+  font-size: 18px;
+  margin-bottom: var(--space-md);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.docCardMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.docCardActions {
+  display: flex;
+  gap: var(--space-xs);
+  margin-top: var(--space-lg);
+  justify-content: flex-end;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.docCard:hover .docCardActions {
+  opacity: 1;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Status dots */
+.statusDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.statusDotSuccess {
+  background-color: var(--success);
+}
+
+.statusDotProcessing {
+  background-color: var(--accent-mint);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.statusDotPending {
+  background-color: var(--hairline);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@media (max-width: 768px) {
+  .dashboardHero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .docGrid {
+    grid-template-columns: 1fr;
+  }
+}

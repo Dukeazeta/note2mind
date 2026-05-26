@@ -18,6 +18,7 @@ import {
 import { useAuthStore } from '@/stores/auth.store';
 import { useDocuments, useUploadDocument, useDeleteDocument, useReprocessDocument } from '@/hooks/useDocuments';
 import type { Document as DocType } from '@/types/api';
+import styles from './dashboard.module.css';
 
 // ── File type icon mapper ──
 function FileIcon({ mimeType, size = 20 }: { mimeType: string; size?: number }) {
@@ -50,8 +51,8 @@ function formatSize(bytes: number) {
 function StatusBadge({ status }: { status: DocType['status'] }) {
   const config: Record<string, { className: string; label: string; icon: React.ReactNode }> = {
     UPLOADED: { className: 'badge-processing', label: 'Queued', icon: <Clock size={12} /> },
-    EXTRACTING_TEXT: { className: 'badge-processing', label: 'Extracting', icon: <Spinner size={12} className="spin" /> },
-    PROCESSING_AI: { className: 'badge-processing', label: 'Generating', icon: <Spinner size={12} className="spin" /> },
+    EXTRACTING_TEXT: { className: 'badge-processing', label: 'Extracting', icon: <Spinner size={12} style={{ animation: 'spin 1s linear infinite' }} /> },
+    PROCESSING_AI: { className: 'badge-processing', label: 'Generating', icon: <Spinner size={12} style={{ animation: 'spin 1s linear infinite' }} /> },
     COMPLETED: { className: 'badge-success', label: 'Completed', icon: <CheckCircle size={12} weight="fill" /> },
     FAILED: { className: 'badge-error', label: 'Failed', icon: <XCircle size={12} weight="fill" /> },
   };
@@ -81,19 +82,18 @@ function DocumentCard({ doc, onDelete, onReprocess }: {
     >
       <Link
         href={`/documents/${doc.id}`}
-        className="card card-interactive doc-card"
-        style={{ display: 'block', textDecoration: 'none' }}
+        className={`card card-interactive ${styles.docCard}`}
       >
-        <div className="doc-card-header">
-          <div className="doc-card-icon">
+        <div className={styles.docCardHeader}>
+          <div className={styles.docCardIcon}>
             <FileIcon mimeType={doc.mimeType} size={24} />
           </div>
           <StatusBadge status={doc.status} />
         </div>
 
-        <h3 className="display-md doc-card-title">{doc.title}</h3>
+        <h3 className={`display-md ${styles.docCardTitle}`}>{doc.title}</h3>
 
-        <div className="doc-card-meta">
+        <div className={styles.docCardMeta}>
           <span className="badge badge-mono badge-neutral">{fileTypeLabel(doc.mimeType)}</span>
           <span className="caption body-muted">{formatSize(doc.fileSize)}</span>
           <span className="caption body-muted">{formatDate(doc.createdAt)}</span>
@@ -108,7 +108,7 @@ function DocumentCard({ doc, onDelete, onReprocess }: {
           </div>
         )}
 
-        <div className="doc-card-actions" onClick={(e) => e.preventDefault()}>
+        <div className={styles.docCardActions} onClick={(e) => e.preventDefault()}>
           {doc.status === 'FAILED' && (
             <button
               className="btn btn-outline btn-sm"
@@ -128,67 +128,6 @@ function DocumentCard({ doc, onDelete, onReprocess }: {
           </button>
         </div>
       </Link>
-
-      <style jsx>{`
-        .doc-card {
-          position: relative;
-        }
-
-        .doc-card-header {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin-bottom: var(--space-lg);
-        }
-
-        .doc-card-icon {
-          width: 40px;
-          height: 40px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background-color: var(--hairline);
-          border-radius: var(--radius-sm);
-          color: var(--ink);
-        }
-
-        .doc-card-title {
-          font-size: 18px;
-          margin-bottom: var(--space-md);
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-
-        .doc-card-meta {
-          display: flex;
-          align-items: center;
-          gap: var(--space-sm);
-          flex-wrap: wrap;
-        }
-
-        .doc-card-actions {
-          display: flex;
-          gap: var(--space-xs);
-          margin-top: var(--space-lg);
-          justify-content: flex-end;
-          opacity: 0;
-          transition: opacity var(--duration-fast);
-        }
-
-        .doc-card:hover .doc-card-actions {
-          opacity: 1;
-        }
-
-        :global(.spin) {
-          animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
     </motion.div>
   );
 }
@@ -398,7 +337,7 @@ export default function DashboardPage() {
       {/* Hero band */}
       <section className="band-dark section-padding">
         <div className="max-content">
-          <div className="dashboard-hero">
+          <div className={styles.dashboardHero}>
             <div>
               <span className="mono-eyebrow" style={{ color: 'var(--body)', marginBottom: '12px', display: 'block' }}>
                 Dashboard
@@ -421,7 +360,7 @@ export default function DashboardPage() {
       {/* Document grid */}
       <section className="section-padding">
         <div className="max-content">
-          <div className="dashboard-section-header">
+          <div className={styles.dashboardSectionHeader}>
             <span className="mono-eyebrow">Your documents</span>
             <span className="caption body-muted">
               {documents?.length || 0} document{documents?.length !== 1 ? 's' : ''}
@@ -429,7 +368,7 @@ export default function DashboardPage() {
           </div>
 
           {isLoading ? (
-            <div className="doc-grid">
+            <div className={styles.docGrid}>
               {Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="skeleton skeleton-card" style={{ height: 200 }} />
               ))}
@@ -447,7 +386,7 @@ export default function DashboardPage() {
               </button>
             </div>
           ) : (
-            <div className="doc-grid">
+            <div className={styles.docGrid}>
               <AnimatePresence mode="popLayout">
                 {documents.map((doc) => (
                   <DocumentCard
@@ -496,39 +435,6 @@ export default function DashboardPage() {
           </motion.div>
         </div>
       )}
-
-      <style jsx>{`
-        .dashboard-hero {
-          display: flex;
-          align-items: flex-end;
-          justify-content: space-between;
-          gap: var(--space-3xl);
-        }
-
-        .dashboard-section-header {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin-bottom: var(--space-2xl);
-        }
-
-        .doc-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-          gap: var(--space-xl);
-        }
-
-        @media (max-width: 768px) {
-          .dashboard-hero {
-            flex-direction: column;
-            align-items: flex-start;
-          }
-
-          .doc-grid {
-            grid-template-columns: 1fr;
-          }
-        }
-      `}</style>
     </>
   );
 }

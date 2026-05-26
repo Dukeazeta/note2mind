@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/stores/auth.store';
+import styles from './auth.module.css';
 
 export default function AuthLayout({
   children,
@@ -20,9 +21,9 @@ export default function AuthLayout({
 
   if (isLoading) {
     return (
-      <div className="auth-layout">
-        <div className="auth-brand" />
-        <div className="auth-form-side">
+      <div className={styles.authLayout}>
+        <div className={styles.authBrand} />
+        <div className={styles.authFormSide}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%', maxWidth: '400px' }}>
             <div className="skeleton skeleton-title" />
             <div className="skeleton skeleton-text" />
@@ -37,11 +38,11 @@ export default function AuthLayout({
   if (isAuthenticated) return null;
 
   return (
-    <div className="auth-layout">
-      <div className="auth-brand">
-        <div className="auth-brand-content">
-          <div className="auth-gradient-ribbon" />
-          <div className="auth-brand-text">
+    <div className={styles.authLayout}>
+      <div className={styles.authBrand}>
+        <div className={styles.authBrandContent}>
+          <div className={styles.authGradientRibbon} />
+          <div className={styles.authBrandText}>
             <span className="mono-eyebrow" style={{ color: 'var(--body)', marginBottom: '16px', display: 'block' }}>
               Study smarter
             </span>
@@ -54,81 +55,9 @@ export default function AuthLayout({
           </div>
         </div>
       </div>
-      <div className="auth-form-side">
+      <div className={styles.authFormSide}>
         {children}
       </div>
-
-      <style jsx>{`
-        .auth-layout {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          min-height: 100dvh;
-        }
-
-        .auth-brand {
-          background-color: var(--canvas-dark);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: var(--space-3xl);
-          position: relative;
-          overflow: hidden;
-        }
-
-        .auth-brand-content {
-          position: relative;
-          z-index: 1;
-          max-width: 480px;
-        }
-
-        .auth-gradient-ribbon {
-          width: 200px;
-          height: 200px;
-          border-radius: 50%;
-          background: linear-gradient(
-            135deg,
-            var(--accent-orange),
-            var(--accent-magenta),
-            var(--accent-periwinkle)
-          );
-          filter: blur(80px);
-          opacity: 0.4;
-          position: absolute;
-          top: -40px;
-          right: -60px;
-        }
-
-        .auth-brand-text {
-          position: relative;
-        }
-
-        .auth-form-side {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: var(--space-3xl);
-          background-color: var(--canvas);
-        }
-
-        @media (max-width: 768px) {
-          .auth-layout {
-            grid-template-columns: 1fr;
-          }
-
-          .auth-brand {
-            padding: var(--space-3xl) var(--space-lg);
-            min-height: auto;
-          }
-
-          .auth-brand-content {
-            max-width: 100%;
-          }
-
-          .auth-form-side {
-            padding: var(--space-2xl) var(--space-lg);
-          }
-        }
-      `}</style>
     </div>
   );
 }

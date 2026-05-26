@@ -58,46 +58,44 @@ export const processDocument = async (documentId: string, jobId: string) => {
 
     await setJobState(jobId, { progress: 80, currentStep: "SAVING_RESULTS" });
 
-    await prisma.$transaction(async (tx) => {
-      await tx.flashcard.deleteMany({ where: { documentId } });
-      const quizzes = await tx.quiz.findMany({ where: { documentId }, select: { id: true } });
-      await tx.quizQuestion.deleteMany({ where: { quizId: { in: quizzes.map((quiz) => quiz.id) } } });
-      await tx.quiz.deleteMany({ where: { documentId } });
+    await prisma.flashcard.deleteMany({ where: { documentId } });
+    await prisma.quiz.deleteMany({ where: { documentId } });
 
-      await tx.mindMap.upsert({
-        where: { documentId },
-        create: {
-          documentId,
-          title: assets.mindMap.title,
-          data: { nodes: assets.mindMap.nodes, edges: assets.mindMap.edges },
-          model
-        },
-        update: {
-          title: assets.mindMap.title,
-          data: { nodes: assets.mindMap.nodes, edges: assets.mindMap.edges },
-          model,
-          version: { increment: 1 }
-        }
-      });
+    await prisma.mindMap.upsert({
+      where: { documentId },
+      create: {
+        documentId,
+        title: assets.mindMap.title,
+        data: { nodes: assets.mindMap.nodes, edges: assets.mindMap.edges },
+        model
+      },
+      update: {
+        title: assets.mindMap.title,
+        data: { nodes: assets.mindMap.nodes, edges: assets.mindMap.edges },
+        model,
+        version: { increment: 1 }
+      }
+    });
 
-      await tx.summary.upsert({
-        where: { documentId },
-        create: {
-          documentId,
-          shortSummary: assets.summary.shortSummary,
-          longSummary: assets.summary.longSummary,
-          keyPoints: assets.summary.keyPoints,
-          model
-        },
-        update: {
-          shortSummary: assets.summary.shortSummary,
-          longSummary: assets.summary.longSummary,
-          keyPoints: assets.summary.keyPoints,
-          model
-        }
-      });
+    await prisma.summary.upsert({
+      where: { documentId },
+      create: {
+        documentId,
+        shortSummary: assets.summary.shortSummary,
+        longSummary: assets.summary.longSummary,
+        keyPoints: assets.summary.keyPoints,
+        model
+      },
+      update: {
+        shortSummary: assets.summary.shortSummary,
+        longSummary: assets.summary.longSummary,
+        keyPoints: assets.summary.keyPoints,
+        model
+      }
+    });
 
-      await tx.flashcard.createMany({
+    if (assets.flashcards.length > 0) {
+      await prisma.flashcard.createMany({
         data: assets.flashcards.map((card) => ({
           documentId,
           question: card.question,
@@ -107,40 +105,40 @@ export const processDocument = async (documentId: string, jobId: string) => {
           model
         }))
       });
+    }
 
-      await tx.quiz.create({
-        data: {
-          documentId,
-          title: assets.quiz.title,
-          model,
-          questions: {
-            create: assets.quiz.questions.map((question) => ({
-              question: question.question,
-              options: question.options,
-              correctAnswer: question.correctAnswer,
-              explanation: question.explanation,
-              difficulty: question.difficulty
-            }))
-          }
+    await prisma.quiz.create({
+      data: {
+        documentId,
+        title: assets.quiz.title,
+        model,
+        questions: {
+          create: assets.quiz.questions.map((question) => ({
+            question: question.question,
+            options: question.options,
+            correctAnswer: question.correctAnswer,
+            explanation: question.explanation,
+            difficulty: question.difficulty
+          }))
         }
-      });
+      }
+    });
 
-      await tx.aiUsageLog.create({
-        data: {
-          userId: document.userId,
-          documentId,
-          operation: AiOperation.GENERATE_STUDY_ASSETS,
-          model,
-          inputTokensEstimate: Math.ceil(extracted.cleanText.length / 4),
-          outputTokensEstimate: null,
-          status: JobStatus.COMPLETED
-        }
-      });
+    await prisma.aiUsageLog.create({
+      data: {
+        userId: document.userId,
+        documentId,
+        operation: AiOperation.GENERATE_STUDY_ASSETS,
+        model,
+        inputTokensEstimate: Math.ceil(extracted.cleanText.length / 4),
+        outputTokensEstimate: null,
+        status: JobStatus.COMPLETED
+      }
+    });
 
-      await tx.document.update({
-        where: { id: documentId },
-        data: { status: "COMPLETED", errorMessage: null }
-      });
+    await prisma.document.update({
+      where: { id: documentId },
+      data: { status: "COMPLETED", errorMessage: null }
     });
 
     await setJobState(jobId, {

@@ -1,0 +1,160 @@
+/* App Shell Navigation */
+.appLayout {
+  min-height: 100dvh;
+}
+
+.appNav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  padding: var(--space-md) 0;
+  transition: background-color var(--duration-fast) var(--ease-out-expo);
+}
+
+.appNavScrolled {
+  background-color: rgba(1, 1, 32, 0.95);
+  backdrop-filter: blur(12px);
+}
+
+.appNavInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  background-color: var(--canvas-dark);
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-xl);
+  border: 1px solid var(--surface-dark-soft);
+}
+
+.appNavScrolled .appNavInner {
+  background-color: rgba(1, 1, 32, 0.8);
+}
+
+.appNavLogo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--on-dark);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.appNavWordmark {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.appNavLinks {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.appNavLink {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--body);
+  text-decoration: none;
+  transition: color var(--duration-fast);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+}
+
+.appNavLink:hover,
+.appNavLinkActive {
+  color: var(--on-dark);
+}
+
+.appNavRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.appNavUser {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.appNavUserName {
+  color: var(--body);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.appNavHamburger {
+  display: none;
+  color: var(--on-dark);
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.appMain {
+  padding-top: 72px;
+}
+
+/* Mobile Menu Overlay */
+.appMobileMenu {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  background-color: rgba(1, 1, 32, 0.97);
+  backdrop-filter: blur(20px);
+  padding: 96px var(--space-lg) var(--space-lg);
+}
+
+.appMobileMenuContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.appMobileLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--on-dark);
+  text-decoration: none;
+  padding: var(--space-md) 0;
+}
+
+.appMobileUser {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.appNavLogoutText {}
+
+@media (max-width: 768px) {
+  .appNavLinks,
+  .appNavRight {
+    display: none;
+  }
+
+  .appNavHamburger {
+    display: flex;
+  }
+
+  .appNavLogoutText {
+    display: none;
+  }
+}

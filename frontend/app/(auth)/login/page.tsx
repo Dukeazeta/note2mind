@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useAuthStore } from '@/stores/auth.store';
 import * as authApi from '@/lib/api/auth';
 import { ApiRequestError } from '@/lib/api-client';
+import styles from '../auth.module.css';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -56,17 +57,17 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="auth-form-container">
-      <div className="auth-form-header">
+    <div className={styles.authFormContainer}>
+      <div className={styles.authFormHeader}>
         <span className="mono-eyebrow">Welcome back</span>
         <h2 className="display-lg" style={{ marginTop: '8px' }}>
           Sign in to your account
         </h2>
       </div>
 
-      <form onSubmit={handleSubmit} className="auth-form">
+      <form onSubmit={handleSubmit} className={styles.authForm}>
         {error && (
-          <div className="auth-error">
+          <div className={styles.authError}>
             {error}
           </div>
         )}
@@ -78,7 +79,7 @@ export default function LoginPage() {
           <input
             id="login-email"
             type="email"
-            className={`input ${error ? '' : ''}`}
+            className="input"
             placeholder="you@university.edu"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -114,57 +115,12 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <p className="auth-footer-text">
+      <p className={styles.authFooterText}>
         Don&apos;t have an account?{' '}
-        <Link href="/register" className="auth-link">
+        <Link href="/register" className={styles.authLink}>
           Create one
         </Link>
       </p>
-
-      <style jsx>{`
-        .auth-form-container {
-          width: 100%;
-          max-width: 400px;
-        }
-
-        .auth-form-header {
-          margin-bottom: var(--space-3xl);
-        }
-
-        .auth-form {
-          display: flex;
-          flex-direction: column;
-          gap: var(--space-xl);
-        }
-
-        .auth-error {
-          background-color: rgba(248, 113, 113, 0.1);
-          border: 1px solid rgba(248, 113, 113, 0.2);
-          border-radius: var(--radius-sm);
-          padding: var(--space-md) var(--space-lg);
-          font-size: 14px;
-          color: #dc2626;
-          line-height: 1.4;
-        }
-
-        .auth-footer-text {
-          margin-top: var(--space-2xl);
-          font-size: 14px;
-          color: var(--body);
-          text-align: center;
-        }
-
-        .auth-link {
-          color: var(--ink);
-          font-weight: 500;
-          text-decoration: underline;
-          text-underline-offset: 2px;
-        }
-
-        .auth-link:hover {
-          color: var(--accent-magenta);
-        }
-      `}</style>
     </div>
   );
 }

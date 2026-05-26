@@ -1,3 +1,4 @@
+import "../config/runtime";
 import { Worker } from "bullmq";
 import { logger } from "../config/logger";
 import { redisConnection } from "../config/redis";
