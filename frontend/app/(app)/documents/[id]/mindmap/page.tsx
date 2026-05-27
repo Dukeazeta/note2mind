@@ -16,17 +16,15 @@ import {
   type Edge,
   type NodeTypes,
   type NodeProps,
-  type OnNodeClick,
-  ConnectionLineType,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { ArrowLeft, X, ArrowSquareOut, TreeStructure } from '@phosphor-icons/react';
-import { useMindMap } from '@/hooks/useDocuments';
-import type { MindMapNode as ApiMindMapNode } from '@/types/api';
+import { useDocument, useDocumentStatus, useMindMap } from '@/hooks/useDocuments';
+import type { DocumentStatus, MindMapNode as ApiMindMapNode } from '@/types/api';
 import styles from './mindmap.module.css';
 
 // ── Node data type for React Flow ──
-interface MindMapNodeData {
+interface MindMapNodeData extends Record<string, unknown> {
   label: string;
   type: string;
   level: number;
@@ -49,14 +47,24 @@ function MindMapNodeComponent({ data }: NodeProps<Node<MindMapNodeData>>) {
 
   return (
     <>
-      <Handle type="target" position={Position.Left} style={{ opacity: 0, width: 8, height: 8 }} />
+      <Handle
+        id="target-left"
+        type="target"
+        position={Position.Left}
+        className={styles.nodeHandle}
+      />
       <div className={`${styles.node} ${cls} ${data.isSelected ? styles.nodeSelected : ''}`}>
         <div className={styles.nodeLabel}>{data.label}</div>
         <div className={styles.nodeExpandHint}>
           <ArrowSquareOut size={10} weight="bold" />
         </div>
       </div>
-      <Handle type="source" position={Position.Right} style={{ opacity: 0, width: 8, height: 8 }} />
+      <Handle
+        id="source-right"
+        type="source"
+        position={Position.Right}
+        className={styles.nodeHandle}
+      />
     </>
   );
 }
@@ -81,15 +89,18 @@ function layoutNodes(
   if (!rootNode) return { nodes: [], edges: [] };
 
   const positioned: Node<MindMapNodeData>[] = [];
+  const visited = new Set<string>();
   const HORIZONTAL_GAP = 300;
   const VERTICAL_GAP = 90;
   let yCounter = 0;
 
   function traverse(nodeId: string, depth: number) {
     const node = nodeMap.get(nodeId);
-    if (!node) return;
+    if (!node || visited.has(nodeId)) return;
 
-    const kids = children[nodeId] || [];
+    visited.add(nodeId);
+
+    const kids = (children[nodeId] || []).filter((childId) => nodeMap.has(childId));
     const startY = yCounter;
 
     if (kids.length === 0) {
@@ -130,8 +141,31 @@ function layoutNodes(
 
   traverse(rootNode.id, 0);
 
+  for (const node of apiNodes) {
+    if (visited.has(node.id)) continue;
+
+    positioned.push({
+      id: node.id,
+      type: 'mindmap',
+      position: { x: Math.max(1, node.level) * HORIZONTAL_GAP, y: yCounter * VERTICAL_GAP },
+      data: {
+        label: node.label,
+        type: node.type,
+        level: node.level,
+        summary: node.summary,
+        keyPoints: node.keyPoints,
+        references: node.references,
+      },
+    });
+    visited.add(node.id);
+    yCounter++;
+  }
+
   // ── Styled bezier edges ──
-  const edges: Edge[] = apiEdges.map((e, i) => {
+  const renderedNodeIds = new Set(positioned.map((node) => node.id));
+  const edges: Edge[] = apiEdges
+    .filter((e) => renderedNodeIds.has(e.source) && renderedNodeIds.has(e.target))
+    .map((e, i) => {
     const sourceNode = nodeMap.get(e.source);
     const isFromRoot = sourceNode?.type === 'root';
 
@@ -139,8 +173,10 @@ function layoutNodes(
       id: `edge-${i}`,
       source: e.source,
       target: e.target,
+      sourceHandle: 'source-right',
+      targetHandle: 'target-left',
       label: e.label || undefined,
-      type: 'default',
+      type: 'smoothstep',
       animated: isFromRoot,
       style: {
         stroke: isFromRoot ? '#ef2cc1' : '#d4d4d4',
@@ -284,7 +320,11 @@ function DetailPanel({
 export default function MindMapPage() {
   const params = useParams();
   const id = params.id as string;
-  const { data: mindMap, isLoading } = useMindMap(id, 'COMPLETED');
+  const { data: doc, isLoading: docLoading } = useDocument(id);
+  const isProcessing = doc && !['COMPLETED', 'FAILED'].includes(doc.status);
+  const { data: statusData } = useDocumentStatus(id, !!isProcessing);
+  const effectiveStatus = (statusData?.status || doc?.status) as DocumentStatus | undefined;
+  const { data: mindMap, isLoading: mindMapLoading, error: mindMapError } = useMindMap(id, effectiveStatus);
 
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
@@ -332,7 +372,7 @@ export default function MindMapPage() {
     );
   }, [selectedNodeId, setNodes]);
 
-  const handleNodeClick: OnNodeClick<Node<MindMapNodeData>> = useCallback((_event, node) => {
+  const handleNodeClick: NodeMouseHandler<Node<MindMapNodeData>> = useCallback((_event, node) => {
     setSelectedNodeId((prev) => (prev === node.id ? null : node.id));
   }, []);
 
@@ -351,10 +391,36 @@ export default function MindMapPage() {
     [selectedNodeId, edgeIndex]
   );
 
-  if (isLoading) {
+  if (docLoading || (effectiveStatus === 'COMPLETED' && mindMapLoading)) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '80dvh' }}>
         <div className="skeleton" style={{ width: '90%', height: '70dvh', borderRadius: 'var(--radius-sm)' }} />
+      </div>
+    );
+  }
+
+  if (!doc) {
+    return (
+      <div className="empty-state" style={{ minHeight: '60dvh' }}>
+        <h2 className="empty-state-title">Document not found</h2>
+        <p className="empty-state-description">This document may have been deleted.</p>
+        <Link href="/dashboard" className="btn btn-primary">Back to dashboard</Link>
+      </div>
+    );
+  }
+
+  if (effectiveStatus !== 'COMPLETED') {
+    return (
+      <div className="empty-state" style={{ minHeight: '60dvh' }}>
+        <h2 className="empty-state-title">
+          {effectiveStatus === 'FAILED' ? 'Processing failed' : 'Mind map is still processing'}
+        </h2>
+        <p className="empty-state-description">
+          {effectiveStatus === 'FAILED'
+            ? doc.errorMessage || statusData?.errorMessage || 'The document could not be processed.'
+            : 'The mind map will appear here when the document processing is complete.'}
+        </p>
+        <Link href={`/documents/${id}`} className="btn btn-primary">Back to document</Link>
       </div>
     );
   }
@@ -363,7 +429,11 @@ export default function MindMapPage() {
     return (
       <div className="empty-state" style={{ minHeight: '60dvh' }}>
         <h2 className="empty-state-title">Mind map not available</h2>
-        <p className="empty-state-description">The mind map has not been generated yet.</p>
+        <p className="empty-state-description">
+          {mindMapError instanceof Error
+            ? mindMapError.message
+            : 'The mind map has not been generated yet.'}
+        </p>
         <Link href={`/documents/${id}`} className="btn btn-primary">Back to document</Link>
       </div>
     );
@@ -435,7 +505,6 @@ export default function MindMapPage() {
         onEdgesChange={onEdgesChange}
         onNodeClick={handleNodeClick}
         nodeTypes={nodeTypes}
-        connectionLineType={ConnectionLineType.Bezier}
         fitView
         fitViewOptions={{ padding: 0.3, maxZoom: 1.2 }}
         minZoom={0.15}

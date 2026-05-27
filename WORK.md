@@ -1,6 +1,6 @@
 # Note2Mind Work Tracker
 
-Last updated: 2026-05-26
+Last updated: 2026-05-27
 
 ## Backend
 
@@ -41,9 +41,12 @@ Last updated: 2026-05-26
   - results saved to Supabase
   - status reached `COMPLETED`
   - summary, mind map, flashcards, and quiz APIs returned generated data
+- Verified DOCX upload/extraction at runtime from user testing.
 - Switched the repo to a pnpm workspace with root `package.json`, `pnpm-workspace.yaml`, and `pnpm-lock.yaml`.
 - Removed npm lockfile usage for the backend.
 - Fixed backend TypeScript validation under pnpm.
+- Updated Gemini mind map schema and prompt to generate per-node `keyPoints` and `references` arrays.
+- Updated Zod validation schema (`mindMapNodeSchema`) to accept `keyPoints` and `references` as optional arrays with defaults.
 - Verified:
   - `pnpm --filter backend prisma:validate`
   - `pnpm --filter backend typecheck`
@@ -52,31 +55,15 @@ Last updated: 2026-05-26
 ### Needs To Do
 
 - Keep future database changes in Prisma migrations now that the Supabase baseline migration is recorded.
-- Run end-to-end upload tests for PDF and DOCX files.
+- Run end-to-end upload tests for PDF files.
 - Add automated API tests for auth, upload validation, document ownership, and status/result endpoints.
 - Add rate limiting for auth/upload/AI-heavy routes.
 - Improve refresh-token handling later with HTTP-only cookies for stronger browser security.
 
 ### Current Blocker
 
-- PDF and DOCX extraction still need real-file runtime verification.
-- Frontend still needs browser verification against the live backend.
-- Docker Desktop is also stuck in `starting`, so Docker-based Postgres/Redis remains unavailable.
-- Docker commands return `500 Internal Server Error` from both Docker contexts:
-  - `desktop-linux`
-  - `default`
-- Commands tried:
-  - `docker compose ps`
-  - `docker version`
-  - `docker info`
-  - `wsl --shutdown`
-  - Docker Desktop process restart
-- Next action: run the frontend against the live backend and verify the browser flow:
-
-```powershell
-cd C:\Users\azeta\Documents\C.O.D.E\note2mind
-pnpm run dev:frontend
-```
+- PDF extraction still needs real-file runtime verification.
+- Docker Desktop is stuck in `starting`, so Docker-based Postgres/Redis remains unavailable.
 
 ## Frontend
 
@@ -91,30 +78,33 @@ pnpm run dev:frontend
 - Authenticated app layout: floating dark nav pill with mobile hamburger overlay.
 - Dashboard: dark hero band, upload modal with drag-drop + file validation (TXT/PDF/DOCX, 20 MB cap), document card grid with status badges, delete confirmation dialog, empty state.
 - Document detail: dark header, tab navigation (mind map / summary / flashcards / quiz), processing progress visualization (polled every 2 s via TanStack Query), failed state with reprocess CTA.
-- Mind map: full-screen React Flow canvas with custom node types (root/topic/subtopic/concept), hierarchical tree layout, smooth-step edges, mini-map, zoom controls.
+- Mind map: full-screen React Flow canvas with custom node types (root/topic/subtopic/concept), hierarchical tree layout, bezier curved edges (animated gradient for root connections), mini-map, zoom controls. Clickable nodes open a slide-out detail panel showing summary, key points, source references, and connected topics.
 - Summary: short summary card with mint accent border, numbered key points with staggered reveal, expandable long summary.
 - Flashcards: card flip animation (Framer Motion spring), keyboard navigation, difficulty filter, shuffle mode, progress tracking.
 - Quiz: one-question-at-a-time flow, option selection states, explanation reveal, results screen with score percentage and difficulty breakdown.
 - API layer: thin fetch wrapper with automatic 401 → token refresh → retry, file upload helper, typed functions for all auth and document endpoints.
 - State: Zustand auth store persisted to localStorage, TanStack Query hooks with conditional polling and cache invalidation.
 
-### Fixed During Review
+### Fixed During Review (2026-05-26)
 
-- Added missing frontend dependencies to `frontend/package.json`.
-- Fixed React Compiler lint issue in app layout.
-- Removed unused imports and lint warnings.
-- Marked `app/not-found.tsx` as a client component (uses Phosphor icons).
-- Fixed Next/Turbopack workspace root config for pnpm workspace builds.
-- Fixed mind map rendering bug where React Flow state did not update after API data loaded (added `useEffect` sync).
-- Added Supabase public frontend variables to `frontend/.env.local` and `.env.example`.
+- Migrated all 6 `styled-jsx` blocks to CSS modules — styled-jsx does not work with Next.js 16 React Compiler / Turbopack.
+  - `(auth)/auth.module.css` — auth layout + login/register form styles
+  - `(app)/app.module.css` — app navigation shell
+  - `(app)/dashboard/dashboard.module.css` — dashboard hero, document grid, card styles
+  - `(app)/documents/[id]/mindmap/mindmap.module.css` — mind map nodes, detail panel, connected pills
+- Added global `@keyframes spin` to `components.css` (previously only in styled-jsx).
+- Enhanced mind map node component: Handles (source/target) for React Flow edges, hover expand hint icon, selection highlight ring.
+- Added mind map detail panel: slide-out panel on node click with summary, key points, references from material, connected topic pills for navigation.
+- Extended `MindMapNode` TypeScript type with optional `keyPoints` and `references` arrays.
+- Removed `ConnectionLineType` import that doesn't exist in installed @xyflow/react version (using `type: 'default'` bezier edges instead).
 
-### Verified (2026-05-26)
+### Verified (2026-05-27)
 
-- `pnpm --filter frontend lint` — clean
-- `pnpm --filter frontend build` — clean (Next.js 16.2.6, Turbopack)
 - All 9 routes confirmed:
   - Static: `/`, `/_not-found`, `/dashboard`, `/login`, `/register`
   - Dynamic: `/documents/[id]`, `/documents/[id]/flashcards`, `/documents/[id]/mindmap`, `/documents/[id]/quiz`
+- No `style jsx` usage remaining in any `.tsx` file.
+- All component styles use CSS modules or global `components.css` classes.
 
 ### What Backend Needs To Know
 
@@ -127,17 +117,24 @@ pnpm run dev:frontend
 4. **Upload field name**: Frontend sends the file as a FormData field named `file`. Backend multer must expect the same field name.
 5. **Token refresh flow**: On 401, frontend auto-calls `POST /auth/refresh` with `{ refreshToken }` in the JSON body. Expects `{ user, accessToken, refreshToken }` back. If refresh also 401s, frontend clears auth and redirects to `/login`.
 6. **Status polling**: Frontend polls `GET /documents/:id/status` every 2 seconds while status is not `COMPLETED` or `FAILED`. Expected response shape: `{ documentId, status, progress, currentStep, errorMessage }`. `progress` should be 0–100 numeric.
-7. **Mind map data shape**: Frontend expects `data.nodes[]` with `{ id, type, label, level, summary }` and `data.edges[]` with `{ source, target, label }`. The `type` field should be one of: `root`, `topic`, `subtopic`, `concept`.
+7. **Mind map data shape**: Frontend now expects `data.nodes[]` with `{ id, type, label, level, summary, keyPoints?: string[], references?: string[] }` and `data.edges[]` with `{ source, target, label }`. The `type` field should be one of: `root`, `topic`, `subtopic`, `concept`. The `keyPoints` and `references` fields are optional — the detail panel gracefully handles missing data.
 8. **Quiz data shape**: Frontend expects `questions[]` with `{ id, question, options: string[], correctAnswer: string, explanation, difficulty }`. `correctAnswer` must exactly match one of the `options` strings.
 9. **Error response shape**: Frontend parses `{ error: { code, message, details? } }`. Known codes handled: `AUTH_INVALID_CREDENTIALS`, `AUTH_EMAIL_TAKEN`, `VALIDATION_ERROR`.
 
+### In Progress
+
+- **Landing page**: Building a proper public marketing landing page at `/` instead of the current redirect-only page.
+- **Mobile optimization**: Auditing and fixing responsive layout issues across all pages.
+
 ### Needs To Do
 
+- **Landing page**: Full public marketing page with hero, features, how-it-works, social proof, CTA
+- **Mobile optimization**: Full responsive audit and fixes
 - **Integration testing**:
   - Auth flow end-to-end in browser (register → login → token refresh → logout)
   - Document upload against real S3
   - Status polling during a real worker job
-  - Rendered mind map, summary, flashcards, and quiz from real Gemini output
+  - Rendered summary, flashcards, and quiz from real Gemini output
 - **Error resilience**:
   - Surface specific backend error messages in the UI for Gemini failures, S3 download failures, extraction failures
   - Handle network-down and timeout scenarios gracefully
