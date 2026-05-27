@@ -16,6 +16,7 @@ import {
   type Edge,
   type NodeTypes,
   type NodeProps,
+  type NodeMouseHandler,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { ArrowLeft, X, ArrowSquareOut, TreeStructure } from '@phosphor-icons/react';
@@ -46,18 +47,16 @@ function MindMapNodeComponent({ data }: NodeProps<Node<MindMapNodeData>>) {
   const cls = typeClass[data.type] || typeClass.topic;
 
   return (
-    <>
+    <div className={`${styles.node} ${cls} ${data.isSelected ? styles.nodeSelected : ''}`}>
       <Handle
         id="target-left"
         type="target"
         position={Position.Left}
         className={styles.nodeHandle}
       />
-      <div className={`${styles.node} ${cls} ${data.isSelected ? styles.nodeSelected : ''}`}>
-        <div className={styles.nodeLabel}>{data.label}</div>
-        <div className={styles.nodeExpandHint}>
-          <ArrowSquareOut size={10} weight="bold" />
-        </div>
+      <div className={styles.nodeLabel}>{data.label}</div>
+      <div className={styles.nodeExpandHint}>
+        <ArrowSquareOut size={10} weight="bold" />
       </div>
       <Handle
         id="source-right"
@@ -65,7 +64,7 @@ function MindMapNodeComponent({ data }: NodeProps<Node<MindMapNodeData>>) {
         position={Position.Right}
         className={styles.nodeHandle}
       />
-    </>
+    </div>
   );
 }
 
@@ -107,6 +106,8 @@ function layoutNodes(
       positioned.push({
         id: node.id,
         type: 'mindmap',
+        sourcePosition: Position.Right,
+        targetPosition: Position.Left,
         position: { x: depth * HORIZONTAL_GAP, y: yCounter * VERTICAL_GAP },
         data: {
           label: node.label,
@@ -126,6 +127,8 @@ function layoutNodes(
       positioned.push({
         id: node.id,
         type: 'mindmap',
+        sourcePosition: Position.Right,
+        targetPosition: Position.Left,
         position: { x: depth * HORIZONTAL_GAP, y: midY },
         data: {
           label: node.label,
@@ -147,6 +150,8 @@ function layoutNodes(
     positioned.push({
       id: node.id,
       type: 'mindmap',
+      sourcePosition: Position.Right,
+      targetPosition: Position.Left,
       position: { x: Math.max(1, node.level) * HORIZONTAL_GAP, y: yCounter * VERTICAL_GAP },
       data: {
         label: node.label,
@@ -178,13 +183,14 @@ function layoutNodes(
       label: e.label || undefined,
       type: 'smoothstep',
       animated: isFromRoot,
+      zIndex: isFromRoot ? 20 : 10,
       style: {
-        stroke: isFromRoot ? '#ef2cc1' : '#d4d4d4',
-        strokeWidth: isFromRoot ? 2 : 1.5,
+        stroke: '#0a0a0a',
+        strokeWidth: isFromRoot ? 2.5 : 2,
       },
       labelStyle: {
         fontSize: 10,
-        fill: '#959494',
+        fill: '#0a0a0a',
         fontFamily: 'var(--font-mono)',
         letterSpacing: '0.02em',
       },

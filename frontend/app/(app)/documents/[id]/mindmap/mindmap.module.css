@@ -313,6 +313,33 @@
   height: calc(100dvh - 72px);
 }
 
+.mapContainer :global(.react-flow__edges) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+}
+
+.mapContainer :global(.react-flow__edges svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+}
+
+.mapContainer :global(.react-flow__edge) {
+  pointer-events: visibleStroke;
+}
+
+.mapContainer :global(.react-flow__edge-path),
+.mapContainer :global(.react-flow__connection-path) {
+  stroke: #0a0a0a;
+  stroke-opacity: 1;
+}
+
 .mapContainerWithPanel {
   /* Shrink canvas when panel is open */
 }
