@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Note2Mind Frontend
 
-## Getting Started
+This is the Next.js web app for Note2Mind. It handles authentication, document upload, document status polling, and the study interfaces for generated mind maps, summaries, flashcards, and quizzes.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 App Router
+- React 19
+- TypeScript
+- TanStack Query
+- Zustand
+- React Flow
+- Framer Motion
+
+## Local Setup
+
+From the repository root:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+cp frontend/.env.example frontend/.env
+pnpm dev:frontend
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app runs on `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The backend API URL is read from:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```text
+NEXT_PUBLIC_API_URL
+```
 
-## Learn More
+By default, it points to `http://localhost:4000`.
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Run these from the repository root:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+pnpm dev:frontend
+pnpm lint
+pnpm build
+```
 
-## Deploy on Vercel
+Or from this folder:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+pnpm dev
+pnpm lint
+pnpm build
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Main Areas
+
+- `app/page.tsx` public landing page
+- `app/(auth)` login and registration routes
+- `app/(app)/dashboard` authenticated document dashboard
+- `app/(app)/documents/[id]` document detail and study routes
+- `lib/api-client.ts` shared API client
+- `lib/api` typed API functions
+- `stores/auth.store.ts` persisted auth state
+- `hooks/useDocuments.ts` document query hooks
+
+## Backend Contract
+
+The frontend expects the backend routes to be mounted under `/api/v1`.
+
+Important details:
+
+- Uploads use multipart field name `file`.
+- Status polling expects `{ documentId, status, progress, currentStep, errorMessage }`.
+- Auth refresh expects `{ user, accessToken, refreshToken }`.
+- Error responses should use `{ error: { code, message, details? } }`.

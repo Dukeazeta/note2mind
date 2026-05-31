@@ -1,10 +1,10 @@
 /* =========================================================================
-   landing.module.css — Marketing Landing Page
-   Uses design tokens from globals.css
+   landing.module.css — Note2Mind Marketing Landing Page
+   CSS Module for Next.js · All tokens from globals.css
    ========================================================================= */
 
 /* -------------------------------------------------------------------------
-   Landing Nav — transparent-on-dark → white-on-scroll sticky nav
+   1. STICKY NAVIGATION
    ------------------------------------------------------------------------- */
 
 .landingNav {
@@ -16,17 +16,25 @@
   padding: 16px 32px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   transition:
-    background 300ms,
-    border-color 300ms,
-    box-shadow 300ms;
+    background var(--duration-default) var(--ease-out-expo),
+    border-color var(--duration-default) var(--ease-out-expo);
 }
 
 .landingNavScrolled {
   background: var(--canvas);
   border-bottom: 1px solid var(--hairline);
-  box-shadow: var(--shadow-soft);
+}
+
+.landingNavInner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
 }
 
 .landingNavLogo {
@@ -36,7 +44,7 @@
   letter-spacing: -0.02em;
   text-decoration: none;
   color: var(--on-dark);
-  transition: color 300ms;
+  transition: color var(--duration-fast);
 }
 
 .landingNavLogoScrolled {
@@ -45,9 +53,12 @@
 
 .landingNavLinks {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 24px;
   list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .landingNavLink {
@@ -56,7 +67,7 @@
   font-weight: 400;
   color: rgba(255, 255, 255, 0.7);
   text-decoration: none;
-  transition: color 200ms;
+  transition: color var(--duration-fast);
 }
 
 .landingNavLink:hover {
@@ -73,11 +84,38 @@
 
 .landingNavActions {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 12px;
 }
 
-.landingNavMobileToggle {
+.landingNavSignIn {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color var(--duration-fast);
+}
+
+.landingNavSignIn:hover {
+  color: var(--on-dark);
+}
+
+.landingNavSignInScrolled {
+  color: var(--body);
+}
+
+.landingNavSignInScrolled:hover {
+  color: var(--ink);
+}
+
+.mobileMenuToggle {
   display: none;
   width: 44px;
   height: 44px;
@@ -89,7 +127,7 @@
   cursor: pointer;
 }
 
-.landingNavMobileToggleScrolled {
+.mobileMenuToggleScrolled {
   color: var(--ink);
 }
 
@@ -108,6 +146,7 @@
 }
 
 .mobileMenuLink {
+  font-family: var(--font-display);
   font-size: 28px;
   font-weight: 500;
   color: var(--on-dark);
@@ -123,8 +162,23 @@
   margin-top: 32px;
 }
 
+.mobileMenuSignIn {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  font-weight: 500;
+  color: var(--on-dark);
+  text-align: center;
+  padding: 14px 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+}
+
 /* -------------------------------------------------------------------------
-   Section 1 — Hero (Dark)
+   2. HERO (Dark Band)
    ------------------------------------------------------------------------- */
 
 .hero {
@@ -161,6 +215,7 @@
 }
 
 .heroTitle {
+  font-family: var(--font-display);
   font-size: clamp(36px, 5vw, 64px);
   font-weight: 500;
   letter-spacing: -0.03em;
@@ -176,43 +231,165 @@
 
 .heroCtas {
   display: flex;
+  flex-direction: row;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.heroProofRow {
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.heroProofItem {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
 }
 
 .heroVisual {
   position: relative;
 }
 
-.heroScreenshot {
-  width: 100%;
+.heroMockup {
+  background: var(--surface-dark-soft);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-sm);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-  transform: rotate(1.5deg);
-  transition: transform 500ms var(--ease-out-expo);
+  overflow: hidden;
+  width: 100%;
 }
 
-.heroScreenshot:hover {
-  transform: rotate(0deg) scale(1.02);
+.heroMockupHeader {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.02);
 }
 
-.heroScreenshotPlaceholder {
+.heroMockupDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.heroMockupTitle {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.3);
+  margin-left: auto;
+}
+
+.heroMockupBody {
+  padding: 24px;
+  position: relative;
+  min-height: 340px;
+}
+
+.heroGradientRibbon {
+  position: absolute;
+  top: -40px;
+  right: -60px;
+  width: 320px;
+  height: 320px;
+  background: linear-gradient(
+    135deg,
+    var(--accent-orange),
+    var(--accent-magenta),
+    var(--accent-periwinkle)
+  );
+  border-radius: 50%;
+  opacity: 0.15;
+  filter: blur(60px);
+  pointer-events: none;
+}
+
+.mindMapContainer {
+  position: relative;
+  width: 100%;
+  height: 280px;
+}
+
+.mindMapNode {
+  position: absolute;
+  background: var(--surface-dark-soft);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--on-dark);
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.mindMapNodeCenter {
+  background: rgba(200, 246, 249, 0.12);
+  border-color: rgba(200, 246, 249, 0.3);
+  font-size: 13px;
+}
+
+.mindMapNodeActive {
+  border-color: var(--accent-mint);
+}
+
+.mindMapLines {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.heroSidePanel {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 140px;
+}
+
+.heroSidePanelCard {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-xs);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.heroSidePanelLabel {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.heroSidePanelThumb {
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: var(--surface-dark-soft);
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--body);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  border-radius: 2px;
+  overflow: hidden;
+  opacity: 0.7;
 }
 
 /* -------------------------------------------------------------------------
-   Section 2 — Trust Bar (Light)
+   3. TRUST / USE CASE STRIP (Light Band)
    ------------------------------------------------------------------------- */
 
 .trustBar {
@@ -230,16 +407,7 @@
   gap: 20px;
 }
 
-.trustBarLabel {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--body);
-}
-
-.trustBarLogos {
+.trustBarItems {
   display: flex;
   align-items: center;
   gap: 48px;
@@ -247,19 +415,18 @@
   justify-content: center;
 }
 
-.trustBarLogo {
+.trustBarItem {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--body);
-  opacity: 0.45;
-  user-select: none;
+  opacity: 0.6;
 }
 
 /* -------------------------------------------------------------------------
-   Section 3 — How It Works (Light)
+   4. HOW IT WORKS (White Section)
    ------------------------------------------------------------------------- */
 
 .howItWorks {
@@ -273,8 +440,11 @@
 }
 
 .sectionHeader {
-  text-align: center;
   margin-bottom: 64px;
+}
+
+.sectionHeaderCenter {
+  text-align: center;
 }
 
 .sectionEyebrow {
@@ -285,9 +455,15 @@
   text-transform: uppercase;
   color: var(--body);
   margin-bottom: 16px;
+  display: block;
+}
+
+.sectionEyebrowMint {
+  color: var(--accent-mint);
 }
 
 .sectionTitle {
+  font-family: var(--font-display);
   font-size: clamp(28px, 3.5vw, 40px);
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -299,8 +475,12 @@
   color: var(--on-dark);
 }
 
-.sectionEyebrowMint {
-  color: var(--accent-mint);
+.sectionSubtitle {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--body);
+  max-width: 52ch;
+  margin-top: 16px;
 }
 
 .stepsGrid {
@@ -311,7 +491,8 @@
 
 .stepCard {
   padding: 32px;
-  position: relative;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
 }
 
 .stepNumber {
@@ -320,19 +501,21 @@
   font-weight: 500;
   letter-spacing: -0.02em;
   color: var(--hairline);
-  margin-bottom: 16px;
   line-height: 1;
+  display: block;
 }
 
 .stepTitle {
+  font-family: var(--font-display);
   font-size: 22px;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--ink);
+  margin-top: 16px;
   margin-bottom: 8px;
 }
 
-.stepDescription {
+.stepDesc {
   font-size: 16px;
   line-height: 1.5;
   color: var(--body);
@@ -346,13 +529,19 @@
   border: 1px solid var(--hairline);
 }
 
-.stepVisualImage {
-  width: 100%;
-  display: block;
+.stepProgressLabels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding: 0 4px;
+}
+
+.stepLabelActive {
+  color: var(--accent-mint);
 }
 
 /* -------------------------------------------------------------------------
-   Section 4 — Features (Dark)
+   5. PRODUCT / STUDY TOOLS (Dark Band)
    ------------------------------------------------------------------------- */
 
 .features {
@@ -368,9 +557,13 @@
 
 .featuresGrid {
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
   gap: 20px;
-  margin-top: 64px;
+}
+
+.featuresGrid > *:first-child {
+  grid-row: 1 / 3;
 }
 
 .featureCard {
@@ -380,10 +573,10 @@
   padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   transition:
     transform 400ms var(--ease-out-expo),
-    border-color 400ms;
+    border-color 400ms var(--ease-out-expo);
 }
 
 .featureCard:hover {
@@ -391,7 +584,7 @@
   transform: translateY(-2px);
 }
 
-.featureCardLabel {
+.featureLabel {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 500;
@@ -400,33 +593,35 @@
   color: var(--accent-mint);
 }
 
-.featureCardTitle {
+.featureTitle {
+  font-family: var(--font-display);
   font-size: 22px;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--on-dark);
 }
 
-.featureCardDescription {
+.featureDesc {
   font-size: 15px;
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.55);
 }
 
-.featureCardVisual {
-  border-radius: var(--radius-xs, 3.25px);
+.featureVisual {
+  border-radius: var(--radius-xs);
   overflow: hidden;
   margin-top: auto;
 }
 
-.featureCardImage {
+.featureMindMapMini {
   width: 100%;
-  display: block;
-  border-radius: 3.25px;
+  height: 200px;
+  position: relative;
+  overflow: hidden;
 }
 
 /* -------------------------------------------------------------------------
-   Section 5 — Stats (Light)
+   6. STATS (White Section)
    ------------------------------------------------------------------------- */
 
 .stats {
@@ -448,7 +643,6 @@
 .statTile {
   padding: 32px;
   border-radius: var(--radius-sm);
-  text-align: center;
 }
 
 .statTileMint {
@@ -464,12 +658,13 @@
 }
 
 .statNumber {
+  font-family: var(--font-display);
   font-size: clamp(32px, 4vw, 40px);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1;
   color: var(--ink);
-  margin-bottom: 12px;
+  display: block;
 }
 
 .statLabel {
@@ -480,10 +675,93 @@
   text-transform: uppercase;
   color: var(--ink);
   opacity: 0.6;
+  display: block;
+  margin-top: 12px;
 }
 
 /* -------------------------------------------------------------------------
-   Section 6 — Testimonials (Light)
+   7. STUDENT WORKFLOW (Dark Section)
+   ------------------------------------------------------------------------- */
+
+.workflow {
+  background: var(--canvas-dark);
+  color: var(--on-dark);
+  padding: var(--space-section) 32px;
+}
+
+.workflowInner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: center;
+}
+
+.workflowContent {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.workflowTitle {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.5vw, 40px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.workflowSubtitle {
+  font-size: 18px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.6);
+  max-width: 40ch;
+}
+
+.workflowTimeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.workflowStep {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.workflowStep:last-child {
+  border-bottom: none;
+}
+
+.workflowStepNumber {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.3);
+  min-width: 20px;
+}
+
+.workflowStepLabel {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--on-dark);
+}
+
+.workflowStepDesc {
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.4);
+  margin-left: auto;
+}
+
+/* -------------------------------------------------------------------------
+   8. TESTIMONIALS / SOCIAL PROOF (White Section)
    ------------------------------------------------------------------------- */
 
 .testimonials {
@@ -500,7 +778,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
-  margin-top: 64px;
+  margin-top: 48px;
 }
 
 .testimonialCard {
@@ -512,59 +790,27 @@
   gap: 16px;
 }
 
-.testimonialHeader {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.testimonialAvatar {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-full);
-  background: var(--hairline);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--body);
-  flex-shrink: 0;
-}
-
-.testimonialName {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--ink);
-}
-
-.testimonialRole {
-  font-size: 13px;
-  color: var(--body);
-}
-
 .testimonialQuote {
-  font-size: 15px;
+  font-family: var(--font-display);
+  font-size: 16px;
   line-height: 1.6;
   color: var(--ink);
-  font-style: italic;
   flex: 1;
 }
 
-.testimonialStat {
+.testimonialSource {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--accent-mint);
+  color: var(--body);
   padding-top: 12px;
   border-top: 1px solid var(--hairline);
 }
 
 /* -------------------------------------------------------------------------
-   Section 7 — Final CTA (Dark)
+   9. FINAL CTA (Dark Band)
    ------------------------------------------------------------------------- */
 
 .cta {
@@ -584,6 +830,7 @@
 }
 
 .ctaTitle {
+  font-family: var(--font-display);
   font-size: clamp(28px, 3.5vw, 40px);
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -593,10 +840,38 @@
 .ctaSubtitle {
   font-size: 18px;
   color: rgba(255, 255, 255, 0.6);
+  line-height: 1.5;
+}
+
+.ctaActions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.ctaSignIn {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.5);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color var(--duration-fast);
+}
+
+.ctaSignIn:hover {
+  color: var(--on-dark);
 }
 
 /* -------------------------------------------------------------------------
-   Section 8 — Footer (Light)
+   10. FOOTER (White)
    ------------------------------------------------------------------------- */
 
 .footer {
@@ -632,10 +907,11 @@
 }
 
 .footerLink {
+  font-family: var(--font-display);
   font-size: 15px;
   color: var(--ink);
   text-decoration: none;
-  transition: color 200ms;
+  transition: color var(--duration-fast);
 }
 
 .footerLink:hover {
@@ -649,6 +925,7 @@
 }
 
 .footerWordmark {
+  font-family: var(--font-display);
   font-size: clamp(48px, 10vw, 120px);
   font-weight: 600;
   letter-spacing: -0.04em;
@@ -660,19 +937,14 @@
 }
 
 .footerBottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   padding-top: 24px;
-}
-
-.footerCopyright {
+  text-align: center;
   font-size: 14px;
   color: var(--body);
 }
 
 /* -------------------------------------------------------------------------
-   Responsive — Mobile (max-width: 768px)
+   RESPONSIVE — Mobile (max-width: 768px)
    ------------------------------------------------------------------------- */
 
 @media (max-width: 768px) {
@@ -680,7 +952,11 @@
     display: none;
   }
 
-  .landingNavMobileToggle {
+  .landingNavActions {
+    display: none;
+  }
+
+  .mobileMenuToggle {
     display: flex;
   }
 
@@ -691,18 +967,13 @@
   .heroInner {
     grid-template-columns: 1fr;
     gap: 40px;
-    text-align: left;
   }
 
-  .heroScreenshot {
-    transform: none;
+  .heroProofRow {
+    gap: 16px;
   }
 
-  .heroCtas {
-    justify-content: flex-start;
-  }
-
-  .trustBarLogos {
+  .trustBarItems {
     gap: 24px;
   }
 
@@ -714,9 +985,18 @@
     grid-template-columns: 1fr;
   }
 
+  .featuresGrid > *:first-child {
+    grid-row: auto;
+  }
+
   .statsGrid {
     grid-template-columns: 1fr;
     gap: 12px;
+  }
+
+  .workflowInner {
+    grid-template-columns: 1fr;
+    gap: 40px;
   }
 
   .testimonialsGrid {
@@ -727,10 +1007,14 @@
     grid-template-columns: 1fr 1fr;
     gap: 24px;
   }
+
+  .heroSidePanel {
+    display: none;
+  }
 }
 
 /* -------------------------------------------------------------------------
-   Responsive — Tablet (max-width: 1024px) and (min-width: 769px)
+   RESPONSIVE — Tablet (max-width: 1024px) and (min-width: 769px)
    ------------------------------------------------------------------------- */
 
 @media (max-width: 1024px) and (min-width: 769px) {
@@ -749,6 +1033,15 @@
 
   .featuresGrid {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .featuresGrid > *:first-child {
+    grid-row: auto;
+  }
+
+  .workflowInner {
+    grid-template-columns: 1fr;
+    gap: 40px;
   }
 
   .footerGrid {

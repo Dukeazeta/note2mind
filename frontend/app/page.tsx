@@ -40,33 +40,53 @@ export default function LandingPage() {
 
           <ul className={styles.landingNavLinks}>
             <li>
-              <a href="#features" className={styles.landingNavLink}>
-                Features
+              <a
+                href="#features"
+                className={`${styles.landingNavLink} ${scrolled ? styles.landingNavLinkScrolled : ''}`}
+              >
+                Product
               </a>
             </li>
             <li>
-              <a href="#how-it-works" className={styles.landingNavLink}>
-                How It Works
+              <a
+                href="#how-it-works"
+                className={`${styles.landingNavLink} ${scrolled ? styles.landingNavLinkScrolled : ''}`}
+              >
+                How it works
               </a>
             </li>
             <li>
-              <a href="#testimonials" className={styles.landingNavLink}>
-                Testimonials
+              <a
+                href="#study-tools"
+                className={`${styles.landingNavLink} ${scrolled ? styles.landingNavLinkScrolled : ''}`}
+              >
+                Study tools
+              </a>
+            </li>
+            <li>
+              <a
+                href="#stats"
+                className={`${styles.landingNavLink} ${scrolled ? styles.landingNavLinkScrolled : ''}`}
+              >
+                Results
               </a>
             </li>
           </ul>
 
           <div className={styles.landingNavActions}>
             {isAuthenticated ? (
-              <Link href="/dashboard" className="btn btn-secondary-mint">
+              <Link href="/dashboard" className="btn btn-primary">
                 DASHBOARD
               </Link>
             ) : (
               <>
-                <Link href="/login" className={styles.landingNavSignIn}>
+                <Link
+                  href="/login"
+                  className={`${styles.landingNavSignIn} ${scrolled ? styles.landingNavSignInScrolled : ''}`}
+                >
                   SIGN IN
                 </Link>
-                <Link href="/register" className="btn btn-secondary-mint">
+                <Link href="/register" className="btn btn-primary">
                   GET STARTED
                 </Link>
               </>
@@ -74,7 +94,7 @@ export default function LandingPage() {
           </div>
 
           <button
-            className={styles.mobileMenuToggle}
+            className={`${styles.mobileMenuToggle} ${scrolled ? styles.mobileMenuToggleScrolled : ''}`}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
           >
@@ -91,28 +111,35 @@ export default function LandingPage() {
             className={styles.mobileMenuLink}
             onClick={() => setMobileMenuOpen(false)}
           >
-            Features
+            Product
           </a>
           <a
             href="#how-it-works"
             className={styles.mobileMenuLink}
             onClick={() => setMobileMenuOpen(false)}
           >
-            How It Works
+            How it works
           </a>
           <a
-            href="#testimonials"
+            href="#study-tools"
             className={styles.mobileMenuLink}
             onClick={() => setMobileMenuOpen(false)}
           >
-            Testimonials
+            Study tools
+          </a>
+          <a
+            href="#stats"
+            className={styles.mobileMenuLink}
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Results
           </a>
 
           <div className={styles.mobileMenuActions}>
             {isAuthenticated ? (
               <Link
                 href="/dashboard"
-                className="btn btn-secondary-mint"
+                className="btn btn-primary"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 DASHBOARD
@@ -128,7 +155,7 @@ export default function LandingPage() {
                 </Link>
                 <Link
                   href="/register"
-                  className="btn btn-secondary-mint"
+                  className="btn btn-primary"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   GET STARTED
@@ -143,11 +170,14 @@ export default function LandingPage() {
       <section id="hero" className={styles.hero}>
         <div className={styles.heroInner}>
           <div className={styles.heroContent}>
-            <span className={styles.heroEyebrow}>STUDY SMARTER, NOT HARDER</span>
-            <h1 className={styles.heroTitle}>Turn your notes into a study system</h1>
+            <span className={styles.heroEyebrow}>AI STUDY WORKSPACE</span>
+            <h1 className={styles.heroTitle}>
+              Turn dense notes into a study system
+            </h1>
             <p className={styles.heroSubtitle}>
-              Upload any document. Get mind maps, summaries, flashcards, and quizzes
-              — generated in seconds.
+              Upload PDFs, DOCX, or text notes and get structured summaries,
+              interactive mind maps, flashcards, and quizzes — generated in
+              under a minute.
             </p>
             <div className={styles.heroCtas}>
               <Link href={heroCta.href} className="btn btn-secondary-mint btn-lg">
@@ -157,28 +187,125 @@ export default function LandingPage() {
                 SEE HOW IT WORKS
               </a>
             </div>
+            <div className={styles.heroProofRow}>
+              <span className={styles.heroProofItem}>PDF · DOCX · TXT SUPPORTED</span>
+              <span className={styles.heroProofItem}>FREE DURING BETA</span>
+              <span className={styles.heroProofItem}>NO CREDIT CARD</span>
+            </div>
           </div>
 
           <div className={styles.heroVisual}>
-            {/* TODO: Replace with <Image src='/landing-page/MindMap.png' /> when available */}
-            <div className={styles.heroScreenshotPlaceholder}>
-              Mind map screenshot coming soon
+            <div className={styles.heroMockup}>
+              <div className={styles.heroMockupHeader}>
+                <span className={styles.heroMockupDot} />
+                <span className={styles.heroMockupDot} />
+                <span className={styles.heroMockupDot} />
+                <span className={styles.heroMockupTitle}>NOTE2MIND</span>
+              </div>
+              <div className={styles.heroMockupBody}>
+                <div className={styles.heroGradientRibbon} />
+                <div className={styles.mindMapContainer}>
+                  {/* SVG connection lines */}
+                  <svg className={styles.mindMapLines} viewBox="0 0 500 280" fill="none" preserveAspectRatio="xMidYMid meet">
+                    {/* Center to children */}
+                    <line x1="180" y1="140" x2="60" y2="50" stroke="rgba(200,246,249,0.2)" strokeWidth="1" />
+                    <line x1="180" y1="140" x2="70" y2="230" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+                    <line x1="180" y1="140" x2="310" y2="45" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+                    <line x1="180" y1="140" x2="300" y2="230" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+                    {/* Sub-branches */}
+                    <line x1="60" y1="50" x2="15" y2="16" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
+                    <line x1="310" y1="45" x2="310" y2="95" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
+                  </svg>
+
+                  {/* Center node */}
+                  <div
+                    className={`${styles.mindMapNode} ${styles.mindMapNodeCenter}`}
+                    style={{ left: '110px', top: '120px' }}
+                  >
+                    Cellular Respiration
+                  </div>
+
+                  {/* Child nodes */}
+                  <div
+                    className={`${styles.mindMapNode} ${styles.mindMapNodeActive}`}
+                    style={{ left: '2px', top: '28px' }}
+                  >
+                    Glycolysis
+                  </div>
+                  <div
+                    className={styles.mindMapNode}
+                    style={{ left: '10px', top: '210px' }}
+                  >
+                    Krebs Cycle
+                  </div>
+                  <div
+                    className={styles.mindMapNode}
+                    style={{ left: '260px', top: '24px' }}
+                  >
+                    Electron Transport
+                  </div>
+                  <div
+                    className={styles.mindMapNode}
+                    style={{ left: '248px', top: '210px' }}
+                  >
+                    ATP Synthesis
+                  </div>
+                </div>
+
+                {/* Side panel with study material previews */}
+                <div className={styles.heroSidePanel}>
+                  <div className={styles.heroSidePanelCard}>
+                    <span className={styles.heroSidePanelLabel}>SUMMARY</span>
+                    <div className={styles.heroSidePanelThumb}>
+                      <Image
+                        src="/landing-page/Summary.png"
+                        alt="Summary preview"
+                        width={140}
+                        height={79}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                    </div>
+                  </div>
+                  <div className={styles.heroSidePanelCard}>
+                    <span className={styles.heroSidePanelLabel}>FLASHCARDS</span>
+                    <div className={styles.heroSidePanelThumb}>
+                      <Image
+                        src="/landing-page/Flashcard.png"
+                        alt="Flashcards preview"
+                        width={140}
+                        height={79}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                    </div>
+                  </div>
+                  <div className={styles.heroSidePanelCard}>
+                    <span className={styles.heroSidePanelLabel}>QUIZ</span>
+                    <div className={styles.heroSidePanelThumb}>
+                      <Image
+                        src="/landing-page/Quiz.png"
+                        alt="Quiz preview"
+                        width={140}
+                        height={79}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─── Section 3 — Trust Bar ─── */}
+      {/* ─── Section 3 — Trust / Use Case Strip ─── */}
       <section className={styles.trustBar}>
         <div className={styles.trustBarInner}>
-          <span className={styles.trustBarLabel}>USED BY STUDENTS AT</span>
-          <div className={styles.trustBarLogos}>
-            <span className={styles.trustBarLogo}>IMPERIAL COLLEGE</span>
-            <span className={styles.trustBarLogo}>UCL</span>
-            <span className={styles.trustBarLogo}>UNIVERSITY OF LAGOS</span>
-            <span className={styles.trustBarLogo}>MIT</span>
-            <span className={styles.trustBarLogo}>ETH ZÜRICH</span>
-            <span className={styles.trustBarLogo}>UNIVERSITY OF TORONTO</span>
+          <div className={styles.trustBarItems}>
+            <span className={styles.trustBarItem}>BUILT FOR LECTURE NOTES</span>
+            <span className={styles.trustBarItem}>EXAM REVISION</span>
+            <span className={styles.trustBarItem}>RESEARCH PAPERS</span>
+            <span className={styles.trustBarItem}>WEEKLY READING</span>
+            <span className={styles.trustBarItem}>VISUAL LEARNERS</span>
           </div>
         </div>
       </section>
@@ -187,15 +314,15 @@ export default function LandingPage() {
       <section id="how-it-works" className={styles.howItWorks}>
         <div className={styles.howItWorksInner}>
           <div className={styles.sectionHeader}>
-            <span className="mono-eyebrow">HOW IT WORKS</span>
-            <h2 className={styles.sectionTitle}>Three steps to better grades</h2>
+            <span className={styles.sectionEyebrow}>HOW IT WORKS</span>
+            <h2 className={styles.sectionTitle}>Three steps to a complete study set</h2>
           </div>
 
           <div className={styles.stepsGrid}>
             {/* Step 1 */}
             <div className={styles.stepCard}>
               <span className={styles.stepNumber}>01</span>
-              <h3 className={styles.stepTitle}>Upload your notes</h3>
+              <h3 className={styles.stepTitle}>Upload your material</h3>
               <p className={styles.stepDesc}>
                 Drop a PDF, DOCX, or TXT file. We handle the rest.
               </p>
@@ -210,13 +337,12 @@ export default function LandingPage() {
             {/* Step 2 */}
             <div className={styles.stepCard}>
               <span className={styles.stepNumber}>02</span>
-              <h3 className={styles.stepTitle}>AI does the work</h3>
+              <h3 className={styles.stepTitle}>AI structures the content</h3>
               <p className={styles.stepDesc}>
-                Gemini reads, structures, and generates study materials in under a
-                minute.
+                Gemini reads, structures, and generates study materials in under a minute.
               </p>
               <div className={styles.stepVisual}>
-                <div className="progress-bar">
+                <div className="progress-bar" style={{ margin: '16px' }}>
                   <div
                     className="progress-bar-fill"
                     style={{ transform: 'scaleX(0.72)' }}
@@ -235,7 +361,7 @@ export default function LandingPage() {
             {/* Step 3 */}
             <div className={styles.stepCard}>
               <span className={styles.stepNumber}>03</span>
-              <h3 className={styles.stepTitle}>Study everything</h3>
+              <h3 className={styles.stepTitle}>Study from every angle</h3>
               <p className={styles.stepDesc}>
                 Mind maps, summaries, flashcards, quizzes — all from one upload.
               </p>
@@ -245,7 +371,7 @@ export default function LandingPage() {
                   alt="Note2Mind dashboard showing processed documents"
                   width={600}
                   height={400}
-                  style={{ width: '100%', height: 'auto' }}
+                  style={{ width: '100%', height: 'auto', display: 'block' }}
                 />
               </div>
             </div>
@@ -253,223 +379,274 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ─── Section 5 — Features ─── */}
-      <section id="features" className={styles.features}>
+      {/* ─── Section 5 — Product / Study Tools ─── */}
+      <section id="study-tools" className={styles.features}>
         <div className={styles.featuresInner}>
           <div className={styles.sectionHeader}>
-            <span className={`mono-eyebrow ${styles.sectionEyebrowMint}`}>
-              WHAT YOU GET
+            <span className={`${styles.sectionEyebrow} ${styles.sectionEyebrowMint}`}>
+              STUDY TOOLS
             </span>
             <h2 className={`${styles.sectionTitle} ${styles.sectionTitleLight}`}>
-              Everything you need to ace your exams
+              Four ways to learn from every upload
             </h2>
           </div>
 
           <div className={styles.featuresGrid}>
-            {/* Feature 1 — Mind Maps */}
+            {/* Feature 1 — Mind Maps (Large) */}
             <div className={styles.featureCard}>
+              <span className={styles.featureLabel}>MIND MAPS</span>
+              <h3 className={styles.featureTitle}>Interactive topic graph</h3>
+              <p className={styles.featureDesc}>
+                Click any node to expand subtopics, view summaries, and see how
+                concepts connect across your material.
+              </p>
               <div className={styles.featureVisual}>
-                <div className={styles.heroScreenshotPlaceholder}>
-                  Mind map screenshot coming soon
+                <div className={styles.featureMindMapMini}>
+                  <svg width="100%" height="100%" viewBox="0 0 380 200" fill="none" preserveAspectRatio="xMidYMid meet">
+                    {/* Lines */}
+                    <line x1="190" y1="100" x2="60" y2="35" stroke="rgba(200,246,249,0.25)" strokeWidth="1" />
+                    <line x1="190" y1="100" x2="60" y2="165" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
+                    <line x1="190" y1="100" x2="320" y2="35" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
+                    <line x1="190" y1="100" x2="320" y2="165" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
+                    {/* Center node */}
+                    <rect x="135" y="82" width="110" height="36" rx="4" fill="rgba(200,246,249,0.1)" stroke="rgba(200,246,249,0.3)" strokeWidth="1" />
+                    <text x="190" y="105" textAnchor="middle" fill="white" fontSize="11" fontWeight="500" fontFamily="var(--font-display)">Cell Biology</text>
+                    {/* Child nodes */}
+                    <rect x="15" y="18" width="90" height="32" rx="4" fill="rgba(255,255,255,0.06)" stroke="rgba(200,246,249,0.2)" strokeWidth="1" />
+                    <text x="60" y="39" textAnchor="middle" fill="rgba(255,255,255,0.8)" fontSize="10" fontFamily="var(--font-display)">Mitosis</text>
+                    <rect x="15" y="148" width="90" height="32" rx="4" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+                    <text x="60" y="169" textAnchor="middle" fill="rgba(255,255,255,0.6)" fontSize="10" fontFamily="var(--font-display)">Membrane</text>
+                    <rect x="275" y="18" width="90" height="32" rx="4" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+                    <text x="320" y="39" textAnchor="middle" fill="rgba(255,255,255,0.6)" fontSize="10" fontFamily="var(--font-display)">Organelles</text>
+                    <rect x="275" y="148" width="90" height="32" rx="4" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+                    <text x="320" y="169" textAnchor="middle" fill="rgba(255,255,255,0.6)" fontSize="10" fontFamily="var(--font-display)">DNA Repair</text>
+                  </svg>
                 </div>
               </div>
-              <span className={styles.featureLabel}>MIND MAPS</span>
-              <h3 className={styles.featureTitle}>Interactive knowledge maps</h3>
-              <p className={styles.featureDesc}>
-                Click any topic to see summaries, key points, and references from
-                your material.
-              </p>
             </div>
 
             {/* Feature 2 — Summaries */}
             <div className={styles.featureCard}>
+              <span className={styles.featureLabel}>SUMMARIES</span>
+              <h3 className={styles.featureTitle}>Structured summaries</h3>
+              <p className={styles.featureDesc}>
+                Short overview, detailed breakdown, and numbered key points.
+              </p>
               <div className={styles.featureVisual}>
                 <Image
                   src="/landing-page/Summary.png"
                   alt="Structured summary view"
                   width={600}
                   height={400}
-                  style={{ width: '100%', height: 'auto' }}
+                  style={{ width: '100%', height: 'auto', display: 'block' }}
                 />
               </div>
-              <span className={styles.featureLabel}>SUMMARIES</span>
-              <h3 className={styles.featureTitle}>Structured summaries</h3>
-              <p className={styles.featureDesc}>
-                Short overview, detailed breakdown, and numbered key points.
-              </p>
             </div>
 
             {/* Feature 3 — Flashcards */}
             <div className={styles.featureCard}>
+              <span className={styles.featureLabel}>FLASHCARDS</span>
+              <h3 className={styles.featureTitle}>Flip-to-learn cards</h3>
+              <p className={styles.featureDesc}>
+                Difficulty-graded cards with shuffle mode and keyboard shortcuts.
+              </p>
               <div className={styles.featureVisual}>
                 <Image
                   src="/landing-page/Flashcard.png"
                   alt="Flip-to-learn flashcard interface"
                   width={600}
                   height={400}
-                  style={{ width: '100%', height: 'auto' }}
+                  style={{ width: '100%', height: 'auto', display: 'block' }}
                 />
               </div>
-              <span className={styles.featureLabel}>FLASHCARDS</span>
-              <h3 className={styles.featureTitle}>Flip-to-learn cards</h3>
-              <p className={styles.featureDesc}>
-                Difficulty-graded cards with shuffle mode and keyboard shortcuts.
-              </p>
             </div>
 
             {/* Feature 4 — Quizzes */}
             <div className={styles.featureCard}>
+              <span className={styles.featureLabel}>QUIZZES</span>
+              <h3 className={styles.featureTitle}>Test your knowledge</h3>
+              <p className={styles.featureDesc}>
+                Multiple-choice quizzes with explanations and score tracking.
+              </p>
               <div className={styles.featureVisual}>
                 <Image
                   src="/landing-page/Quiz.png"
                   alt="Multiple-choice quiz with score tracking"
                   width={600}
                   height={400}
-                  style={{ width: '100%', height: 'auto' }}
+                  style={{ width: '100%', height: 'auto', display: 'block' }}
                 />
               </div>
-              <span className={styles.featureLabel}>QUIZZES</span>
-              <h3 className={styles.featureTitle}>Test your knowledge</h3>
-              <p className={styles.featureDesc}>
-                Multiple-choice quizzes with explanations and score tracking.
-              </p>
             </div>
           </div>
         </div>
       </section>
 
       {/* ─── Section 6 — Stats ─── */}
-      <section className={styles.stats}>
+      <section id="stats" className={styles.stats}>
         <div className={styles.statsInner}>
           <div className={styles.statsGrid}>
             <div className={`${styles.statTile} ${styles.statTileMint}`}>
               <span className={styles.statNumber}>&lt; 60s</span>
-              <span className={styles.statLabel}>AVERAGE PROCESSING TIME</span>
+              <span className={styles.statLabel}>AVERAGE GENERATION TIME</span>
             </div>
             <div className={`${styles.statTile} ${styles.statTilePeriwinkle}`}>
               <span className={styles.statNumber}>4</span>
-              <span className={styles.statLabel}>STUDY TOOLS PER UPLOAD</span>
+              <span className={styles.statLabel}>STUDY MODES PER UPLOAD</span>
             </div>
             <div className={`${styles.statTile} ${styles.statTileOrange}`}>
-              <span className={styles.statNumber}>100%</span>
-              <span className={styles.statLabel}>FREE DURING BETA</span>
+              <span className={styles.statNumber}>Free</span>
+              <span className={styles.statLabel}>DURING BETA</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─── Section 7 — Testimonials ─── */}
+      {/* ─── Section 7 — Student Workflow ─── */}
+      <section className={styles.workflow}>
+        <div className={styles.workflowInner}>
+          <div className={styles.workflowContent}>
+            <span className={`${styles.sectionEyebrow} ${styles.sectionEyebrowMint}`}>
+              YOUR WORKFLOW
+            </span>
+            <h2 className={styles.workflowTitle}>
+              From lecture dump to revision plan
+            </h2>
+            <p className={styles.workflowSubtitle}>
+              One upload produces an entire study system. No switching between apps,
+              no manual formatting.
+            </p>
+          </div>
+
+          <div className={styles.workflowTimeline}>
+            <div className={styles.workflowStep}>
+              <span className={styles.workflowStepNumber}>01</span>
+              <span className={styles.workflowStepLabel}>Upload lecture PDF</span>
+              <span className={styles.workflowStepDesc}>Any format</span>
+            </div>
+            <div className={styles.workflowStep}>
+              <span className={styles.workflowStepNumber}>02</span>
+              <span className={styles.workflowStepLabel}>Generate summary</span>
+              <span className={styles.workflowStepDesc}>Key points extracted</span>
+            </div>
+            <div className={styles.workflowStep}>
+              <span className={styles.workflowStepNumber}>03</span>
+              <span className={styles.workflowStepLabel}>Explore mind map</span>
+              <span className={styles.workflowStepDesc}>Visual connections</span>
+            </div>
+            <div className={styles.workflowStep}>
+              <span className={styles.workflowStepNumber}>04</span>
+              <span className={styles.workflowStepLabel}>Practice flashcards</span>
+              <span className={styles.workflowStepDesc}>Active recall</span>
+            </div>
+            <div className={styles.workflowStep}>
+              <span className={styles.workflowStepNumber}>05</span>
+              <span className={styles.workflowStepLabel}>Take quiz</span>
+              <span className={styles.workflowStepDesc}>Test readiness</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── Section 8 — Testimonials / Social Proof ─── */}
       <section id="testimonials" className={styles.testimonials}>
         <div className={styles.testimonialsInner}>
           <div className={styles.sectionHeader}>
-            <span className="mono-eyebrow">WHAT STUDENTS SAY</span>
+            <span className={styles.sectionEyebrow}>BETA FEEDBACK</span>
             <h2 className={styles.sectionTitle}>
-              Built for how you actually study
+              What students are saying
             </h2>
           </div>
 
           <div className={styles.testimonialsGrid}>
-            {/* Testimonial 1 */}
             <div className={styles.testimonialCard}>
-              <div className={styles.testimonialHeader}>
-                <div className={styles.testimonialAvatar}>AO</div>
-                <div className={styles.testimonialMeta}>
-                  <span className={styles.testimonialName}>Amara Okafor</span>
-                  <span className={styles.testimonialRole}>
-                    Neuroscience, Year 2
-                  </span>
-                </div>
-              </div>
               <blockquote className={styles.testimonialQuote}>
-                &ldquo;I used to spend hours making flashcards by hand. Now I upload
-                my lecture PDF and study in minutes.&rdquo;
+                &ldquo;The mind map helped me see connections I was completely
+                missing in my lecture notes.&rdquo;
               </blockquote>
-              <span className={styles.testimonialStat}>12 DOCS PROCESSED</span>
+              <span className={styles.testimonialSource}>BETA STUDENT</span>
             </div>
 
-            {/* Testimonial 2 */}
             <div className={styles.testimonialCard}>
-              <div className={styles.testimonialHeader}>
-                <div className={styles.testimonialAvatar}>RC</div>
-                <div className={styles.testimonialMeta}>
-                  <span className={styles.testimonialName}>
-                    Ravi Chandrasekaran
-                  </span>
-                  <span className={styles.testimonialRole}>
-                    Economics, Postgrad
-                  </span>
-                </div>
-              </div>
               <blockquote className={styles.testimonialQuote}>
-                &ldquo;The mind maps actually helped me see connections I was
-                missing. My revision strategy changed completely.&rdquo;
+                &ldquo;Flashcards saved me from rewriting the same notes
+                three times before every exam.&rdquo;
               </blockquote>
-              <span className={styles.testimonialStat}>
-                47 FLASHCARDS GENERATED
-              </span>
+              <span className={styles.testimonialSource}>BETA STUDENT</span>
             </div>
 
-            {/* Testimonial 3 */}
             <div className={styles.testimonialCard}>
-              <div className={styles.testimonialHeader}>
-                <div className={styles.testimonialAvatar}>LV</div>
-                <div className={styles.testimonialMeta}>
-                  <span className={styles.testimonialName}>Lena Voronova</span>
-                  <span className={styles.testimonialRole}>
-                    Biomedical Engineering, Year 3
-                  </span>
-                </div>
-              </div>
               <blockquote className={styles.testimonialQuote}>
-                &ldquo;I ran the quiz feature before my pharmacology final. Got the
-                highest mark in the cohort.&rdquo;
+                &ldquo;The quiz explanations made revision less passive.
+                I actually understood what I got wrong.&rdquo;
               </blockquote>
-              <span className={styles.testimonialStat}>3 QUIZZES COMPLETED</span>
+              <span className={styles.testimonialSource}>BETA STUDENT</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─── Section 8 — Final CTA ─── */}
+      {/* ─── Section 9 — Final CTA ─── */}
       <section className={styles.cta}>
         <div className={styles.ctaInner}>
-          <h2 className={styles.ctaTitle}>Start studying smarter today</h2>
+          <h2 className={styles.ctaTitle}>
+            Build your next revision session from one upload
+          </h2>
           <p className={styles.ctaSubtitle}>
-            Free while in beta. No credit card required.
+            Free while in beta. Upload notes and generate a complete study set
+            in minutes.
           </p>
-          <Link href={heroCta.href} className="btn btn-secondary-mint btn-lg">
-            {heroCta.label}
-          </Link>
+          <div className={styles.ctaActions}>
+            <Link href={heroCta.href} className="btn btn-secondary-mint btn-lg">
+              {heroCta.label}
+            </Link>
+            <Link href="/login" className={styles.ctaSignIn}>
+              SIGN IN
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* ─── Section 9 — Footer ─── */}
+      {/* ─── Section 10 — Footer ─── */}
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           <div className={styles.footerGrid}>
             <div className={styles.footerColumn}>
               <h4 className={styles.footerColumnTitle}>Product</h4>
-              <a href="#features" className={styles.footerLink}>
+              <a href="#study-tools" className={styles.footerLink}>
                 Mind Maps
               </a>
-              <a href="#features" className={styles.footerLink}>
+              <a href="#study-tools" className={styles.footerLink}>
                 Summaries
               </a>
-              <a href="#features" className={styles.footerLink}>
+              <a href="#study-tools" className={styles.footerLink}>
                 Flashcards
               </a>
-              <a href="#features" className={styles.footerLink}>
+              <a href="#study-tools" className={styles.footerLink}>
                 Quizzes
               </a>
             </div>
 
             <div className={styles.footerColumn}>
+              <h4 className={styles.footerColumnTitle}>App</h4>
+              <Link href="/dashboard" className={styles.footerLink}>
+                Dashboard
+              </Link>
+              <Link href="/register" className={styles.footerLink}>
+                Upload notes
+              </Link>
+              <Link href="/dashboard" className={styles.footerLink}>
+                Study library
+              </Link>
+            </div>
+
+            <div className={styles.footerColumn}>
               <h4 className={styles.footerColumnTitle}>Resources</h4>
               <a href="#how-it-works" className={styles.footerLink}>
-                How It Works
+                How it works
               </a>
               <a href="#" className={styles.footerLink}>
-                Changelog
+                Beta notes
               </a>
             </div>
 
@@ -480,16 +657,6 @@ export default function LandingPage() {
               </a>
               <a href="#" className={styles.footerLink}>
                 Terms
-              </a>
-            </div>
-
-            <div className={styles.footerColumn}>
-              <h4 className={styles.footerColumnTitle}>Connect</h4>
-              <a href="#" className={styles.footerLink}>
-                Twitter / X
-              </a>
-              <a href="#" className={styles.footerLink}>
-                GitHub
               </a>
             </div>
           </div>
