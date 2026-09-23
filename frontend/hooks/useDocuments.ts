@@ -1,8 +1,18 @@
 'use client';
 
+import { useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import * as documentsApi from '@/lib/api/documents';
 import type { DocumentStatus } from '@/types/api';
+
+/**
+ * Hard cap on how long a single document may be polled.
+ *
+ * The backend guarantees a terminal state, but this is the last line of
+ * defence: a document that never settles would otherwise poll the API every
+ * two seconds forever, and each request keeps the database compute awake.
+ */
+const MAX_STATUS_POLL_MS = 5 * 60 * 1000;
 
 // ── Query Keys ──
 export const documentKeys = {
@@ -37,15 +47,36 @@ export function useDocument(id: string) {
   });
 }
 
-// ── Document Status (with polling) ──
+// ── Document Status (with capped polling) ──
 export function useDocumentStatus(id: string, enabled = true) {
+  const pollWindow = useRef<{ id: string; startedAt: number; wasTerminal: boolean } | null>(null);
+
   return useQuery({
     queryKey: documentKeys.status(id),
     queryFn: () => documentsApi.getDocumentStatus(id),
     enabled: !!id && enabled,
     refetchInterval: (query) => {
       const status = query.state.data?.status;
-      if (status === 'COMPLETED' || status === 'FAILED') return false;
+      const isTerminal = status === 'COMPLETED' || status === 'FAILED';
+      const previous = pollWindow.current;
+
+      // Start a fresh window for a different document, or when a finished
+      // document is reprocessed and becomes active again.
+      const startsNewRun =
+        !previous ||
+        previous.id !== id ||
+        (previous.wasTerminal && !isTerminal && status !== undefined);
+
+      const current =
+        previous && !startsNewRun
+          ? { ...previous, wasTerminal: isTerminal }
+          : { id, startedAt: Date.now(), wasTerminal: isTerminal };
+
+      pollWindow.current = current;
+
+      if (isTerminal) return false;
+      if (Date.now() - current.startedAt > MAX_STATUS_POLL_MS) return false;
+
       return 2000; // Poll every 2s while processing
     },
   });

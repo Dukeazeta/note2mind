@@ -1,14 +1,20 @@
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { env } from "../../config/env";
 
+/**
+ * Cloudflare R2 speaks the S3 protocol, so the AWS SDK is reused purely as
+ * an S3 client — no AWS account is involved. The `S3_*` env vars are named
+ * after the protocol, not the vendor. R2 requires an explicit endpoint and
+ * uses the region "auto"; it does not need path-style addressing.
+ */
 const s3 = new S3Client({
-  region: env.AWS_REGION,
+  region: env.S3_REGION,
+  endpoint: env.S3_ENDPOINT,
   credentials: {
-    accessKeyId: env.AWS_ACCESS_KEY_ID,
-    secretAccessKey: env.AWS_SECRET_ACCESS_KEY
+    accessKeyId: env.S3_ACCESS_KEY_ID,
+    secretAccessKey: env.S3_SECRET_ACCESS_KEY
   }
 });
 
@@ -27,7 +33,7 @@ export const s3Service = {
   async uploadBuffer(input: { key: string; body: Buffer; contentType: string }) {
     await s3.send(
       new PutObjectCommand({
-        Bucket: env.AWS_S3_BUCKET,
+        Bucket: env.S3_BUCKET,
         Key: input.key,
         Body: input.body,
         ContentType: input.contentType
@@ -36,16 +42,12 @@ export const s3Service = {
   },
 
   async downloadBuffer(key: string) {
-    const response = await s3.send(new GetObjectCommand({ Bucket: env.AWS_S3_BUCKET, Key: key }));
-    if (!response.Body) throw new Error("S3 object body was empty.");
+    const response = await s3.send(new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: key }));
+    if (!response.Body) throw new Error("Stored object body was empty.");
     return streamToBuffer(response.Body as NodeJS.ReadableStream);
   },
 
   async deleteObject(key: string) {
-    await s3.send(new DeleteObjectCommand({ Bucket: env.AWS_S3_BUCKET, Key: key }));
-  },
-
-  async createReadUrl(key: string, expiresIn = 300) {
-    return getSignedUrl(s3, new GetObjectCommand({ Bucket: env.AWS_S3_BUCKET, Key: key }), { expiresIn });
+    await s3.send(new DeleteObjectCommand({ Bucket: env.S3_BUCKET, Key: key }));
   }
 };

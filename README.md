@@ -8,8 +8,8 @@ The project is built as a pnpm workspace with a Next.js frontend and a TypeScrip
 
 - Email/password authentication with JWT access and refresh tokens
 - Document upload for TXT, PDF, and DOCX files
-- Private document storage through S3-compatible object storage
-- Background document processing with BullMQ and Redis
+- Private document storage in Cloudflare R2 (S3-compatible)
+- On-demand background processing with pg-boss, no separate queue service
 - Text extraction and cleanup before AI processing
 - Gemini-powered generation of:
   - Mind maps
@@ -40,9 +40,8 @@ The project is built as a pnpm workspace with a Next.js frontend and a TypeScrip
 - TypeScript
 - Prisma
 - PostgreSQL
-- Redis
-- BullMQ
-- AWS S3 SDK
+- pg-boss
+- AWS S3 SDK, used as a generic S3 client against Cloudflare R2
 - Gemini via `@google/genai`
 - Zod
 
@@ -50,21 +49,20 @@ The project is built as a pnpm workspace with a Next.js frontend and a TypeScrip
 
 ```text
 note2mind/
-  backend/      Express API, Prisma schema, workers, document processing
+  backend/      Express API, Prisma schema, document processing
   frontend/     Next.js web application
   package.json  Root workspace scripts
 ```
 
 ## Prerequisites
 
-- Node.js
+- Node.js 22.12 or later (pg-boss requires it)
 - pnpm
-- PostgreSQL
-- Redis
-- An S3-compatible bucket
+- A PostgreSQL database (this project uses Neon)
+- A Cloudflare R2 bucket
 - Gemini API key
 
-For local development, `backend/docker-compose.yml` can start PostgreSQL and Redis if Docker is available.
+No Docker and no Redis are required. There is nothing to run locally beyond the two dev servers.
 
 ## Getting Started
 
@@ -81,34 +79,30 @@ cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
 
-Update `backend/.env` with your database, Redis, S3, JWT, and Gemini values.
+Fill in `backend/.env` with your Neon connection strings, R2 credentials, and Gemini API key. See [Environment Variables](#environment-variables).
 
-Update `frontend/.env` if your backend is not running on `http://localhost:4000`.
-
-If you are using the local Docker services:
+Check that everything is reachable:
 
 ```bash
-cd backend
-docker compose up -d
-cd ..
+pnpm check:setup
 ```
 
-Run the database migration:
+This verifies each service independently and tells you exactly which values are still missing.
+
+Apply the database schema:
 
 ```bash
-pnpm prisma:migrate
+pnpm prisma:deploy
 ```
+
+> Use `prisma:deploy` (`prisma migrate deploy`) rather than `prisma:migrate`
+> (`prisma migrate dev`) when pointing at a database that holds real data.
+> The dev command can offer to reset it.
 
 Start the backend API:
 
 ```bash
 pnpm dev:backend
-```
-
-Start the document worker in another terminal:
-
-```bash
-pnpm dev:worker
 ```
 
 Start the frontend in another terminal:
@@ -121,34 +115,34 @@ Open `http://localhost:3000`.
 
 ## Environment Variables
 
-Backend variables are documented in `backend/.env.example`.
-
-Important backend values:
+Backend variables are documented in `backend/.env.example`. The important ones:
 
 ```text
 PORT
 FRONTEND_ORIGIN
-DATABASE_URL
-DIRECT_URL
-REDIS_URL
+DATABASE_URL                     # Neon pooled connection
+DIRECT_URL                       # Neon direct connection (migrations + pg-boss)
+JOB_SWEEP_INTERVAL_MINUTES
 JWT_ACCESS_SECRET
 JWT_REFRESH_SECRET
-AWS_REGION
-AWS_S3_BUCKET
-AWS_ACCESS_KEY_ID
-AWS_SECRET_ACCESS_KEY
+S3_ENDPOINT                      # https://<account-id>.r2.cloudflarestorage.com
+S3_REGION                        # "auto" for R2
+S3_BUCKET
+S3_ACCESS_KEY_ID
+S3_SECRET_ACCESS_KEY
 GEMINI_API_KEY
 GEMINI_DEFAULT_MODEL
 GEMINI_STRONG_MODEL
 ```
 
-Frontend variables are documented in `frontend/.env.example`.
+The storage variables are named `S3_*` because R2 speaks the S3 protocol. No AWS account is involved — those values all come from Cloudflare.
 
-Important frontend value:
+Two connection strings are required on purpose:
 
-```text
-NEXT_PUBLIC_API_URL
-```
+- **`DATABASE_URL`** is the pooled connection the application uses for its queries.
+- **`DIRECT_URL`** is the direct connection used by Prisma migrations and by pg-boss. pg-boss needs session-level locking, which PgBouncer's transaction pooling mode does not support.
+
+Frontend variables are documented in `frontend/.env.example`. The only one is `NEXT_PUBLIC_API_URL`.
 
 ## Scripts
 
@@ -156,13 +150,14 @@ Run these from the repository root:
 
 ```bash
 pnpm dev:frontend      # Start the Next.js app
-pnpm dev:backend       # Start the Express API
-pnpm dev:worker        # Start the BullMQ document worker
+pnpm dev:backend       # Start the Express API (and its job queue)
+pnpm check:setup       # Verify the database, queue, and R2 are reachable
 pnpm build             # Build all workspace packages
 pnpm typecheck         # Type-check the backend
 pnpm lint              # Lint the frontend
 pnpm prisma:validate   # Validate the Prisma schema
-pnpm prisma:migrate    # Run Prisma migrations
+pnpm prisma:deploy     # Apply migrations to an existing database
+pnpm prisma:migrate    # Create/apply migrations during development
 ```
 
 ## API Overview
@@ -199,13 +194,35 @@ GET /documents/:id/flashcards
 GET /documents/:id/quizzes
 ```
 
+## How Background Processing Works
+
+Jobs are stored in PostgreSQL and processed **on demand**. Nothing polls in a loop.
+
+1. An upload writes the file to R2, creates a document and a processing job, stores a job row through pg-boss, and immediately starts a drain.
+2. The HTTP response returns straight away; the drain keeps working in the background.
+3. A safety sweep runs every `JOB_SWEEP_INTERVAL_MINUTES` to pick up retries and jobs orphaned by a crash, and to fail any document that can never finish.
+
+### Why not Redis
+
+Redis was removed along with BullMQ. It existed only to hold the queue, and a queue worker's natural behaviour is to poll the database continuously.
+
+That matters because Neon's free plan suspends a compute after five minutes without queries, and the monthly allowance is 100 CU-hours (about 400 hours awake). A worker polling every couple of seconds would never let the database sleep and would exhaust that allowance in roughly sixteen days. The sweep interval is therefore kept above the five minute suspend window, and `JOB_SWEEP_INTERVAL_MINUTES` is validated at a minimum of 6.
+
+If you change this design, keep that constraint in mind: anything that queries the database on a timer shorter than five minutes prevents the database from suspending.
+
 ## Development Notes
 
 - The frontend sends uploaded files with the multipart field name `file`.
-- The backend stores uploaded files privately, then processes them asynchronously through the worker.
-- The frontend polls document status while processing is still running.
+- The backend stores uploaded files privately, then processes them asynchronously.
+- The frontend polls document status while processing is still running, capped at five minutes per document. The cap is a safety net: a document stuck in a non-terminal state would otherwise keep the database awake indefinitely.
 - Generated AI output is validated before being persisted.
 - Keep future database changes in Prisma migrations.
+
+## Troubleshooting
+
+- **`sslmode` warning from `pg` on startup.** Harmless. `pg` currently treats `sslmode=require` as `verify-full`; a future major version will change that. Pick either behaviour explicitly if the warning is unwelcome.
+- **`PutObject` fails against R2 with a checksum error.** Some AWS SDK versions send checksum headers R2 rejects. Set `requestChecksumCalculation: "WHEN_REQUIRED"` on the `S3Client` in `backend/src/services/storage/s3.service.ts`.
+- **Uploads stay in `UPLOADED` and never complete.** The queue can't reach the database. Check that `DIRECT_URL` is the direct (non-pooler) connection string.
 
 ## Current Limitations
 
@@ -213,6 +230,7 @@ GET /documents/:id/quizzes
 - PDF extraction should be tested against more real-world PDF files.
 - Refresh tokens are currently handled by the JSON API flow; HTTP-only cookie support would be a stronger production option.
 - Rate limiting should be added before exposing AI-heavy routes publicly.
+- Local development shares the production database. Dev uploads and deletions therefore affect real rows; a Neon branch is the cheap way to separate them.
 
 ## Contributing
 

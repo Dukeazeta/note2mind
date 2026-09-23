@@ -4,7 +4,7 @@ import { prisma } from "../../config/prisma";
 import { env } from "../../config/env";
 import { AppError } from "../../common/errors/app-error";
 import { s3Service } from "../../services/storage/s3.service";
-import { documentProcessingQueue } from "../../workers/queues";
+import { enqueueDocumentJob, triggerDrain } from "../../workers/job-queue";
 
 const safeTitleFromFile = (name: string) => path.basename(name, path.extname(name)).slice(0, 180);
 
@@ -42,7 +42,8 @@ export const documentsService = {
     });
 
     const job = document.jobs[0];
-    await documentProcessingQueue.add("process-document", { documentId: document.id }, { jobId: job.id });
+    await enqueueDocumentJob(document.id, job.id);
+    triggerDrain();
 
     return { document, job };
   },
@@ -106,7 +107,8 @@ export const documentsService = {
       data: { status: "UPLOADED", errorMessage: null }
     });
 
-    await documentProcessingQueue.add("process-document", { documentId }, { jobId: job.id });
+    await enqueueDocumentJob(documentId, job.id);
+    triggerDrain();
     return job;
   },
 
